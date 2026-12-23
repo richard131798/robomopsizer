@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import {
+  ROOM_SCENARIOS,
+  COMPARE_MATCHUPS,
+  scoreModels,
+  buildWizardQuery,
+  type RoomScenario,
+} from '../../data/robomops';
+
+export function getStaticPaths() {
+  return ROOM_SCENARIOS.map((scenario) => ({
+    params: { slug: scenario.slug },
+    props: { scenario },
+  }));
+}
+
+interface Props {
+  scenario: RoomScenario;
+}
+
+const { scenario } = Astro.props;
+const allRanked = scoreModels(scenario.input);
+const ranked = allRanked.slice(0, 3);
+const deepLink = buildWizardQuery(scenario.input);
+const otherScenarios = ROOM_SCENARIOS.filter((s) => s.slug !== scenario.slug).slice(0, 4);
+const relatedCompares = COMPARE_MATCHUPS.slice(0, 4);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Rooms', item: `${SITE.url}/rooms/` },
+    { '@type': 'ListItem', position: 3, name: scenario.h1, item: `${SITE.url}/rooms/${scenario.slug}/` },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: scenario.h1,
+  description: scenario.answerFirst,
+  url: `${SITE.url}/rooms/${scenario.slug}/`,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: `Which 2026 robot mop fits a ${scenario.input.sqft.toLocaleString()} sq ft home with ${scenario.input.thresholdMm}mm thresholds?`,
+      acceptedAnswer: { '@type': 'Answer', text: scenario.answerFirst },
+    },
+    {
+      '@type': 'Question',
+      name: `What models should I skip for this ${scenario.badge} layout?`,
+      acceptedAnswer: { '@type': 'Answer', text: scenario.whoShouldSkip },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={scenario.seoTitle}
+  description={scenario.answerFirst}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8" data-track-sec="room_detail">
+    <nav aria-label="Breadcrumb" class="font-mono text-xs flex flex-wrap items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/rooms/" class="hover:underline">Rooms</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{scenario.badge}</span>
+    </nav>
+
+    <!-- Answer-First Hero -->
+    <header class="ui-card p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold" style="background:var(--teal-soft);color:var(--teal)">
+          {scenario.badge}
+        </span>
+        <span class="px-2.5 py-1 rounded-lg font-mono text-[11px]" style="background:var(--surface-alt);color:var(--muted)">
+          {scenario.input.sqft.toLocaleString()} sq ft · {scenario.input.thresholdMm}mm Lip · {scenario.input.clearanceMm}mm Sofa Gap
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight" style="color:var(--ink)">
+        {scenario.h1}
+      </h1>
+
+      <div class="rounded-xl p-4 sm:p-5 border-l-4 space-y-2" style="background:var(--surface-alt);border-color:var(--teal)">
+        <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--teal)">
+          Answer-First Recommendation
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed font-medium" style="color:var(--ink)">
+          {scenario.answerFirst}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a href={deepLink} class="ui-btn-primary px-5 py-3 text-xs sm:text-sm">
+          Open This Floor Plan in Live SVG Sizer →
+        </a>
+        <a
+          href={`/api/go?p=${ranked[0].model.affiliateSlug}&pos=room_top_pick`}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="ui-btn-secondary px-5 py-3 text-xs sm:text-sm"
+        >
+          Check #1 {ranked[0].model.shortName} on Amazon →
+        </a>
+      </div>
+    </header>
+
+    <!-- Top 3 Ranked Models for This Exact Scenario -->
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-xl sm:text-2xl font-extrabold" style="color:var(--ink)">
+          Top 3 Verified 2026 Matches for This Layout
+        </h2>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">{scenario.uniqueIntro}</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {ranked.map((item, idx) => (
+          <article class="ui-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold" style={`background:${idx === 0 ? 'var(--accent)' : 'var(--surface-alt)'};color:${idx === 0 ? 'var(--accent-ink)' : 'var(--ink)'}`}>
+                  #{idx + 1} · {item.verdictTag}
+                </span>
+                <span class="font-mono text-lg font-extrabold" style="color:var(--ink)">
+                  {item.score}<span class="text-xs font-normal" style="color:var(--muted)">/100</span>
+                </span>
+              </div>
+              <h3 class="text-lg font-extrabold" style="color:var(--ink)">{item.model.name}</h3>
+              <div class="flex flex-wrap gap-1.5 font-mono text-[10px] font-bold">
+                <span class="px-2 py-0.5 rounded" style={`background:${item.passesThreshold ? 'var(--teal-soft)' : 'var(--danger-soft)'};color:${item.passesThreshold ? 'var(--teal)' : 'var(--danger)'}`}>
+                  Climb {item.passesThreshold ? `PASS +${item.thresholdMarginMm}mm` : `FAIL ${item.thresholdMarginMm}mm`}
+                </span>
+                <span class="px-2 py-0.5 rounded" style={`background:${item.passesClearance ? 'var(--teal-soft)' : 'var(--danger-soft)'};color:${item.passesClearance ? 'var(--teal)' : 'var(--danger)'}`}>
+                  Sofa {item.passesClearance ? `PASS +${item.clearanceMarginMm}mm` : `FAIL ${item.clearanceMarginMm}mm`}
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                <div class="rounded-lg p-2" style="background:var(--surface-alt)">
+                  <div style="color:var(--muted)">Suction / Wash</div>
+                  <div class="font-bold" style="color:var(--ink)">{item.model.suctionPa.toLocaleString()} Pa · {item.model.washTempF}°F</div>
+                </div>
+                <div class="rounded-lg p-2" style="background:var(--surface-alt)">
+                  <div style="color:var(--muted)">Height / Climb</div>
+                  <div class="font-bold" style="color:var(--ink)">{item.model.heightMm}mm / {item.model.thresholdMm}mm</div>
+                </div>
+              </div>
+              <ul class="space-y-1 text-xs" style="color:var(--ink-soft)">
+                {item.reasons.map((r) => <li>✓ {r}</li>)}
+                {item.warnings.map((w) => <li style="color:var(--danger)">! {w}</li>)}
+              </ul>
+            </div>
+            <div class="pt-3 border-t space-y-2" style="border-color:var(--border)">
+              <a
+                href={`/api/go?p=${item.model.affiliateSlug}&pos=room_rank_${idx + 1}`}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                class={`${idx === 0 ? 'ui-btn-primary' : 'ui-btn-secondary'} block w-full text-center px-4 py-2.5 text-xs font-bold`}
+              >
+                Check {item.model.shortName} on Amazon →
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="text-[11px]" style="color:var(--muted)">
+        FTC Disclosure: Amazon links route through <code class="font-mono">/api/go</code> with tag <code class="font-mono">fieldspec-20</code>. As an Amazon Associate, RoboMopSizer earns from qualifying purchases.
+      </p>
+    </section>
+
+    <!-- Full 10-Model Physical Fit Matrix for This Scenario -->
+    <section class="space-y-3">
+      <h2 class="text-xl font-extrabold" style="color:var(--ink)">
+        All 10 Models Scored for {scenario.input.sqft.toLocaleString()} Sq Ft ({scenario.input.thresholdMm}mm Lip / {scenario.input.clearanceMm}mm Sofa)
+      </h2>
+      <div class="ui-card overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[620px]">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-3 px-4">2026 Model</th>
+              <th class="py-3 px-3">Fit Score</th>
+              <th class="py-3 px-3">Threshold ({scenario.input.thresholdMm}mm)</th>
+              <th class="py-3 px-3">Sofa ({scenario.input.clearanceMm}mm)</th>
+              <th class="py-3 px-3">Passes</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            {allRanked.map((item) => (
+              <tr>
+                <td class="py-2.5 px-4 font-bold" style="color:var(--ink)">{item.model.name}</td>
+                <td class="py-2.5 px-3 font-mono font-bold" style="color:var(--accent)">{item.score}/100</td>
+                <td class="py-2.5 px-3 font-mono" style={`color:${item.passesThreshold ? 'var(--teal)' : 'var(--danger)'}`}>
+                  {item.passesThreshold ? `PASS (+${item.thresholdMarginMm}mm)` : `FAIL (${item.thresholdMarginMm}mm)`}
+                </td>
+                <td class="py-2.5 px-3 font-mono" style={`color:${item.passesClearance ? 'var(--teal)' : 'var(--danger)'}`}>
+                  {item.passesClearance ? `PASS (+${item.clearanceMarginMm}mm)` : `FAIL (${item.clearanceMarginMm}mm)`}
+                </td>
+                <td class="py-2.5 px-3 font-mono">{item.rechargeCycles === 0 ? '1 pass' : `${item.rechargeCycles + 1} passes`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Engineering Checklist -->
+    <section class="ui-card p-6 space-y-4">
+      <h2 class="text-xl font-extrabold" style="color:var(--ink)">Pre-Purchase Measurement Checklist</h2>
+      <ul class="space-y-3 text-sm leading-relaxed" style="color:var(--ink-soft)">
+        {scenario.engineeringChecklist.map((pt) => (
+          <li class="flex gap-2.5">
+            <span class="font-mono font-bold" style="color:var(--teal)">✓</span>
+            <span>{pt}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Who Should Skip -->
+    <section class="rounded-2xl p-6 border space-y-2" style="background:var(--amber-soft);border-color:var(--border-strong)">
+      <h2 class="text-lg font-extrabold" style="color:var(--amber-ink)">
+        Who Should Skip / When to Walk Away
+      </h2>
+      <p class="text-sm leading-relaxed" style="color:var(--ink)">
+        {scenario.whoShouldSkip}
+      </p>
+    </section>
+
+    <!-- Related Internal Links -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+      <div class="ui-card p-5 space-y-3">
+        <h2 class="text-base font-extrabold" style="color:var(--ink)">Other Floor-Plan Scenarios</h2>
+        <ul class="space-y-2 text-xs sm:text-sm">
+          {otherScenarios.map((os) => (
+            <li>
+              <a href={`/rooms/${os.slug}/`} class="font-semibold hover:underline" style="color:var(--teal)">
+                {os.h1} →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="ui-card p-5 space-y-3">
+        <h2 class="text-base font-extrabold" style="color:var(--ink)">Head-to-Head Model Matchups</h2>
+        <ul class="space-y-2 text-xs sm:text-sm">
+          {relatedCompares.map((rc) => (
+            <li>
+              <a href={`/compare/${rc.slug}/`} class="font-semibold hover:underline" style="color:var(--accent)">
+                {rc.h1} →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

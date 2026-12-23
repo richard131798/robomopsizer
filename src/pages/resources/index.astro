@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPARE_MATCHUPS, ROOM_SCENARIOS } from '../../data/robomops';
+
+const blogBasePath = `${(SITE.blogBasePath || '/resources').replace(/\/+$/, '')}/`;
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How much vertical buffer should I leave between a sofa and a robot vacuum?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Leave at least 2mm to 4mm above the robot body height measured at the sagging center of your sofa, not just at the corner legs.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How much open floor space does an auto-wash robot mop dock require?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Plan at least 18 inches of clear floor apron directly in front of the dock plus 4 inches on each side so the robot aligns onto charging and drain ports reliably.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Sizing Guides & Checklists | ${SITE.name}`}
+  description="Practical floor-plan measurement checklists, threshold height tests, sofa clearance buffers, and 2026 robot mop buying resources."
+  canonical={`${SITE.url}${blogBasePath}`}
+  jsonLd={faqLd}
+>
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8" data-track-sec="resources_hub">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-2">
+        <span class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--accent)">Field Measurement Checklists</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold" style="color:var(--ink)">{SITE.name} Resources</h1>
+        <p class="text-sm max-w-2xl" style="color:var(--muted)">
+          Measure your doorways, under-sofa clearance, and dock alcove in 3 minutes before spending $800–$1,700 on a 2026 robot vacuum and mop.
+        </p>
+      </div>
+      <a href="/" class="ui-btn-primary px-4 py-2.5 text-xs self-start">
+        Launch 3-Step Sizer →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <article class="ui-card p-5 space-y-2">
+        <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">01 · Threshold Test</span>
+        <h2 class="text-base font-bold" style="color:var(--ink)">How to Measure Door Lips</h2>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">
+          Place a rigid ruler vertically against the tallest step edge between rooms. Measure the vertical drop in millimeters (15–40mm), not the sloped ramp length. Anything above 22mm requires Roborock AdaptiLift or Dreame ProLeap.
+        </p>
+      </article>
+      <article class="ui-card p-5 space-y-2">
+        <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">02 · Sofa Clearance</span>
+        <h2 class="text-base font-bold" style="color:var(--ink)">Check Mid-Span Sag</h2>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">
+          Never measure only at the sofa corner legs. Check the center fabric webbing under load — it often dips 4–6mm lower than the frame. Leave at least 2mm vertical buffer above the robot body height (79.8–109.6mm).
+        </p>
+      </article>
+      <article class="ui-card p-5 space-y-2">
+        <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">03 · Dock Apron</span>
+        <h2 class="text-base font-bold" style="color:var(--ink)">Plan 18-Inch Dock Clearance</h2>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">
+          Base stations need 18 inches of clear floor directly in front for optical alignment plus 4 inches on each side. Check vertical height (17.5–26.4 inches) before placing a dock under a counter.
+        </p>
+      </article>
+    </div>
+
+    <!-- Physical Reference Table -->
+    <div class="ui-card overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[540px]">
+        <thead>
+          <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-3 px-4">Home Dimension</th>
+            <th class="py-3 px-4">Measured Range</th>
+            <th class="py-3 px-4">Required 2026 Hardware Tier</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">Standard Doorway Lip</td>
+            <td class="py-3 px-4 font-mono">15 mm – 20 mm</td>
+            <td class="py-3 px-4">All 10 flagship models clear cleanly</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">High Sunken Threshold</td>
+            <td class="py-3 px-4 font-mono">25 mm – 40 mm</td>
+            <td class="py-3 px-4">Dreame X50 Ultra (42mm), Saros 10R (40mm), Qrevo Curv (40mm)</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">Low European Sofa Gap</td>
+            <td class="py-3 px-4 font-mono">80 mm – 88 mm</td>
+            <td class="py-3 px-4">Roborock Saros 10R (79.8mm StarSight 2.0)</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">Mid-Low Platform Bed</td>
+            <td class="py-3 px-4 font-mono">89 mm – 97 mm</td>
+            <td class="py-3 px-4">Saros 10R (79.8mm), Roomba 10 Max (87mm), X50 Ultra (89mm), eufy S1 Pro (96mm)</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold" style="color:var(--ink)">Large Single-Level Floor</td>
+            <td class="py-3 px-4 font-mono">2,400 – 4,500 sq ft</td>
+            <td class="py-3 px-4">92 Wh (6,400 mAh) pack + optional direct-plumb water kit</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ui-card p-5 space-y-2.5">
+      <h2 class="text-base font-extrabold" style="color:var(--ink)">3-Minute Home Tape-Measure Notes Template</h2>
+      <pre class="rounded-xl p-3.5 font-mono text-xs overflow-x-auto" style="background:var(--surface-alt);color:var(--ink)"><code>Floor Area: _____ sq ft   | Carpet Share: _____%
+Tallest Doorway Lip: _____ mm (vertical rise)
+Lowest Sofa/Bed Center Gap: _____ mm
+Dock Wall Width × Height: _____ in × _____ in (18 in clear front apron)</code></pre>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+      <div class="ui-card p-6 space-y-3">
+        <h2 class="text-lg font-extrabold" style="color:var(--ink)">Top Floor-Plan Scenarios</h2>
+        <ul class="space-y-2 text-sm">
+          {ROOM_SCENARIOS.slice(0, 6).map((s) => (
+            <li>
+              <a href={`/rooms/${s.slug}/`} class="font-semibold hover:underline" style="color:var(--accent)">
+                {s.h1} →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="ui-card p-6 space-y-3">
+        <h2 class="text-lg font-extrabold" style="color:var(--ink)">Top 2026 Model Matchups</h2>
+        <ul class="space-y-2 text-sm">
+          {COMPARE_MATCHUPS.slice(0, 6).map((c) => (
+            <li>
+              <a href={`/compare/${c.slug}/`} class="font-semibold hover:underline" style="color:var(--accent)">
+                {c.h1} →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

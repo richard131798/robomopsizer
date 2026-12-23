@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPARE_MATCHUPS, ROBOMOP_MODELS, getModelById, buildWizardQuery } from '../../data/robomops';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE.url}/compare/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Which 2026 robot vacuum has the highest suction and threshold climb?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The Dreame X50 Ultra leads in peak mechanical specs at 20,000 Pa suction and 42mm single-step ProLeap climbing, followed closely by the Roborock Saros 10R at 19,000 Pa and 40mm AdaptiLift.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Are roller mops better than dual-spinning mops in 2026?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Self-rinsing roller mops (ECOVACS DEEBOT X8 Pro Omni, eufy S1 Pro) clean sticky kitchen spills better on 75%+ hard floors, while dock-detachable dual-spin pads keep thick carpets 100% dry.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="2026 Robot Vacuum & Mop Comparisons | RoboMopSizer"
+  description="12 head-to-head 2026 robot vacuum and mop comparisons with verified suction Pa, threshold climb mm, turret height, and walk-away limits."
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8" data-track-sec="compare_hub">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-3 max-w-3xl">
+        <span class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--accent)">12 Verified 2026 Matchups</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color:var(--ink)">
+          2026 Robot Vacuum &amp; Mop Head-to-Head Tests
+        </h1>
+        <p class="text-sm sm:text-base leading-relaxed" style="color:var(--muted)">
+          Every matchup starts with a clear winner, exact millimeter clearance and threshold deltas, and a blunt “When to Walk Away” section so you never overpay for hardware your floor plan cannot use.
+        </p>
+      </div>
+      <a href="/" class="ui-btn-primary px-5 py-3 text-xs self-start whitespace-nowrap">
+        Open 3-Step Sizer →
+      </a>
+    </div>
+
+    <!-- Quick Decision Rules -->
+    <div class="ui-card p-5 space-y-2.5">
+      <h2 class="text-base font-extrabold" style="color:var(--ink)">3 Non-Negotiable Physical Rules Before Comparing Models</h2>
+      <ul class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed" style="color:var(--ink-soft)">
+        <li class="rounded-xl p-3" style="background:var(--surface-alt)"><strong>Threshold &gt; 22mm:</strong> Shortlist only Dreame X50 Ultra (42mm), Saros 10R (40mm), or Qrevo Curv (40mm).</li>
+        <li class="rounded-xl p-3" style="background:var(--surface-alt)"><strong>Sofa Gap 80–88mm:</strong> Only Roborock Saros 10R (79.8mm) fits without furniture risers.</li>
+        <li class="rounded-xl p-3" style="background:var(--surface-alt)"><strong>Carpet ≥ 50%:</strong> Prioritize dock-detachable mops (Saros 10R, X50 Ultra, L40 Ultra) or Roomba’s retracting arm.</li>
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {COMPARE_MATCHUPS.map((c) => {
+        const a = getModelById(c.modelAId)!;
+        const b = getModelById(c.modelBId)!;
+        const winner = getModelById(c.winnerId)!;
+        return (
+          <article class="ui-card p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-md font-mono text-[11px] font-bold" style="background:var(--teal-soft);color:var(--teal)">
+                  Winner: {winner.shortName}
+                </span>
+                <span class="font-mono text-[11px]" style="color:var(--muted)">
+                  {a.heightMm}mm vs {b.heightMm}mm · {a.thresholdMm}mm vs {b.thresholdMm}mm climb
+                </span>
+              </div>
+              <h2 class="text-xl font-extrabold" style="color:var(--ink)">
+                <a href={`/compare/${c.slug}/`} class="hover:underline">{c.h1}</a>
+              </h2>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+                {c.answerFirst}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t text-xs font-bold" style="border-color:var(--border)">
+              <a href={`/compare/${c.slug}/`} class="ui-btn-primary px-4 py-2">
+                Read Full Matchup →
+              </a>
+              <a href={buildWizardQuery(c.presetInput)} class="hover:underline" style="color:var(--indigo)">
+                Test in Live Sizer →
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Compact 10-Model Spec Reference Table -->
+    <div class="space-y-3 pt-4">
+      <h2 class="text-xl font-extrabold" style="color:var(--ink)">Canonical 10-Model 2026 Quick Reference</h2>
+      <div class="ui-card overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-3 px-4">Model</th>
+              <th class="py-3 px-3">Suction</th>
+              <th class="py-3 px-3">Climb</th>
+              <th class="py-3 px-3">Height</th>
+              <th class="py-3 px-3">Wash °F</th>
+              <th class="py-3 px-3">Battery</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            {ROBOMOP_MODELS.map((m) => (
+              <tr>
+                <td class="py-2.5 px-4 font-bold" style="color:var(--ink)">{m.name}</td>
+                <td class="py-2.5 px-3 font-mono">{m.suctionPa.toLocaleString()} Pa</td>
+                <td class="py-2.5 px-3 font-mono">{m.thresholdMm} mm</td>
+                <td class="py-2.5 px-3 font-mono">{m.heightMm} mm</td>
+                <td class="py-2.5 px-3 font-mono">{m.washTempF}°F</td>
+                <td class="py-2.5 px-3 font-mono">{m.batteryWh} Wh</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

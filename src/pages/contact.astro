@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const contactLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact ${SITE.name}`,
+  url: `${SITE.url}/contact/`,
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How quickly does RoboMopSizer verify a 2026 spec correction?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Hardware spec corrections (turret height mm, threshold climb mm, suction Pa, or wash temperature °F) with an official spec sheet link are verified within 48 hours.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can RoboMopSizer process Amazon returns or warranty repairs?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. RoboMopSizer is an independent sizing and comparison tool. Contact Amazon or the manufacturer directly for orders, returns, and warranty service.',
+      },
+    },
+  ],
+};
+---
+<BaseLayout
+  title={`Contact | ${SITE.name}`}
+  description="Contact RoboMopSizer for 2026 robot vacuum/mop spec corrections, model requests, or floor-plan sizing questions."
+  jsonLd={[contactLd, faqLd]}
+>
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--ink-soft)">
+    <div class="space-y-2">
+      <span class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--accent)">Direct Engineering Desk</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold" style="color:var(--ink)">Contact {SITE.name}</h1>
+      <p style="color:var(--muted)">
+        Submit verified hardware measurements, request a newly released 2026 robot vacuum/mop for our canonical dataset, or flag a firmware update that changed threshold climbing or hot-water wash temperatures.
+      </p>
+    </div>
+
+    <div class="ui-card p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--muted)">Primary Contact Email</div>
+          <a href={`mailto:${SITE.email}`} class="text-lg sm:text-xl font-extrabold underline" style="color:var(--accent)">{SITE.email}</a>
+        </div>
+        <a href="/" class="ui-btn-primary px-4 py-2.5 text-xs self-start">
+          Open 3-Step Floor-Plan Sizer →
+        </a>
+      </div>
+
+      <div class="overflow-x-auto pt-2">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[460px]">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 px-3">Request Type</th>
+              <th class="py-2.5 px-3">Required Evidence</th>
+              <th class="py-2.5 px-3">Target Turnaround</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            <tr>
+              <td class="py-2.5 px-3 font-bold" style="color:var(--ink)">Spec Correction (mm / Pa / °F)</td>
+              <td class="py-2.5 px-3">Model SKU + official datasheet URL</td>
+              <td class="py-2.5 px-3 font-mono">24–48 hours</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold" style="color:var(--ink)">New 2026 Model Addition</td>
+              <td class="py-2.5 px-3">Published height, climb, battery Wh, mop type</td>
+              <td class="py-2.5 px-3 font-mono">3–5 business days</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold" style="color:var(--ink)">Floor-Plan Sizing Question</td>
+              <td class="py-2.5 px-3">Sq ft, carpet %, threshold mm, sofa gap mm</td>
+              <td class="py-2.5 px-3 font-mono">48 hours</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="ui-card p-5 space-y-2.5">
+        <h2 class="text-base font-extrabold" style="color:var(--ink)">What to Include in a Spec Report</h2>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+          <li>Exact 2026 model name and regional SKU (US 120V vs EU 230V docks differ in wattage).</li>
+          <li>Measured vertical body height in millimeters (with LiDAR retracted if applicable).</li>
+          <li>Maximum single-step vs double-step threshold rating in millimeters.</li>
+          <li>Direct link to the manufacturer manual or retail specification page.</li>
+        </ul>
+      </div>
+
+      <div class="ui-card p-5 space-y-2.5">
+        <h2 class="text-base font-extrabold" style="color:var(--ink)">Quick Email Template</h2>
+        <pre class="rounded-xl p-3 font-mono text-[11px] overflow-x-auto" style="background:var(--surface-alt);color:var(--ink)"><code>Subject: [Spec Update] Model Name
+Model: Roborock / Dreame / ECOVACS
+Height: 89 mm | Climb: 42 mm
+Wash Temp: 176 F | Battery: 92 Wh
+Source URL: https://...</code></pre>
+      </div>
+    </div>
+
+    <div class="ui-card p-6 space-y-4">
+      <h2 class="text-lg font-extrabold" style="color:var(--ink)">Frequently Asked Questions Before Emailing</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <h3 class="font-bold" style="color:var(--ink)">Can you check if a robot fits my 82mm sofa or 40mm threshold?</h3>
+          <p style="color:var(--muted)">
+            Run our free <a href="/" class="underline font-semibold" style="color:var(--accent)">3-Step Floor-Plan Sizer</a> first — it evaluates all 10 verified 2026 flagships against 15–40mm thresholds and 80–110mm clearances instantly, or jump straight to our <a href="/rooms/low-clearance-sofa-82mm/" class="underline font-semibold" style="color:var(--teal)">82mm sofa clearance guide</a> and <a href="/rooms/high-threshold-40mm-rooms/" class="underline font-semibold" style="color:var(--teal)">40mm threshold climb guide</a>.
+          </p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold" style="color:var(--ink)">Where do your 2026 Pa, mm, Wh, and °F numbers come from?</h3>
+          <p style="color:var(--muted)">
+            Every metric in our <a href="/compare/" class="underline font-semibold" style="color:var(--accent)">2026 Head-to-Head Comparison Matrix</a> comes from published manufacturer datasheets for US 120V models (64–92 Wh packs, 6,500–20,000 Pa suction, 104–176°F dock wash temperatures). Review our full scoring rules on the <a href="/about/" class="underline font-semibold" style="color:var(--accent)">About &amp; Methodology</a> page or read our <a href="/resources/" class="underline font-semibold" style="color:var(--accent)">measurement checklists</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

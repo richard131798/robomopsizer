@@ -1,0 +1,1208 @@
+---
+import {
+  ROBOMOP_MODELS,
+  WIZARD_BOUNDS,
+  COMPARE_MATCHUPS,
+  scoreModels,
+} from '../data/robomops';
+
+const defaultInput = {
+  sqft: WIZARD_BOUNDS.sqft.default,
+  carpetPct: WIZARD_BOUNDS.carpetPct.default,
+  thresholdMm: WIZARD_BOUNDS.thresholdMm.default,
+  pets: true,
+  dockPref: 'hot-wash' as const,
+  clearanceMm: WIZARD_BOUNDS.clearanceMm.default,
+  clutter: 'moderate' as const,
+};
+
+const initialRanked = scoreModels(defaultInput).slice(0, 3);
+const modelCompareLinkMap: Record<string, string> = {};
+for (const m of ROBOMOP_MODELS) {
+  const match = COMPARE_MATCHUPS.find((c) => c.modelAId === m.id || c.modelBId === m.id);
+  modelCompareLinkMap[m.id] = match ? `/compare/${match.slug}/` : '/compare/';
+}
+
+const serializedData = JSON.stringify({
+  models: ROBOMOP_MODELS,
+  bounds: WIZARD_BOUNDS,
+  compareLinks: modelCompareLinkMap,
+}).replace(/</g, '\\u003c');
+---
+
+<section id="sizer" class="mx-auto max-w-5xl px-4 pt-6 pb-10 sm:px-6 sm:pt-10" data-track-sec="wizard_shell">
+  <!-- Compact Step Header -->
+  <div class="mx-auto max-w-3xl text-center space-y-2.5 mb-5">
+    <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold border" style="background:var(--surface);border-color:var(--border);color:var(--muted)">
+      <span class="inline-block h-2 w-2 rounded-full" style="background:var(--accent)"></span>
+      2026 Physical Fit Engine · 10 Verified Flagships
+    </div>
+    <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06]" style="color:var(--ink)">
+      Size Your 2026 Robot Mop in 3 Clicks
+    </h1>
+    <p class="text-sm sm:text-base max-w-xl mx-auto" style="color:var(--muted)">
+      Check threshold climb (mm), under-sofa turret clearance, and carpet ratio before spending $800–$1,700.
+    </p>
+  </div>
+
+  <!-- Above-the-Fold Answer-First Quick Verdict Strip & 1-Click Popular Floor-Plan Chips -->
+  <div class="mx-auto max-w-3xl rounded-2xl border p-3.5 sm:p-4 mb-5 space-y-2.5" style="background:var(--surface);border-color:var(--border)" data-track-sec="quick_verdict_strip">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <p class="text-xs sm:text-[13px] leading-snug" style="color:var(--ink-soft)">
+        <strong class="font-mono uppercase text-[11px] mr-1.5 px-1.5 py-0.5 rounded" style="background:var(--accent-soft);color:var(--accent)">Quick Verdict</strong>
+        <strong>Saros 10R</strong> for 80–88mm sofas · <strong>Dreame X50 Ultra</strong> for 40–42mm thresholds · <strong>DEEBOT X8 Pro Omni</strong> for 75%+ hard floors.
+      </p>
+      <button
+        type="button"
+        id="rms-skip-verdict"
+        class="ui-btn-primary shrink-0 px-3.5 py-2 text-xs font-bold cursor-pointer whitespace-nowrap self-start sm:self-auto"
+      >
+        Skip to Top 3 Verdict →
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t" style="border-color:var(--border)">
+      <span class="font-mono text-[10px] uppercase font-bold tracking-wider mr-1" style="color:var(--muted)">Popular Plans:</span>
+      <a
+        href="/?sqft=1500&carpet=20&threshold=22&pets=1"
+        data-preset-chip="1"
+        data-sqft="1500"
+        data-carpet="20"
+        data-threshold="22"
+        data-pets="1"
+        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border hover:border-[var(--accent)] transition"
+        style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+      >
+        1,500 sq ft · 22mm Lip · Pets
+      </a>
+      <a
+        href="/?sqft=2400&carpet=40&threshold=38&pets=1"
+        data-preset-chip="2"
+        data-sqft="2400"
+        data-carpet="40"
+        data-threshold="38"
+        data-pets="1"
+        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border hover:border-[var(--accent)] transition"
+        style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+      >
+        2,400 sq ft · 38mm Step · Pets
+      </a>
+      <a
+        href="/?sqft=900&carpet=10&threshold=18&clearance=82"
+        data-preset-chip="3"
+        data-sqft="900"
+        data-carpet="10"
+        data-threshold="18"
+        data-clearance="82"
+        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border hover:border-[var(--accent)] transition"
+        style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+      >
+        900 sq ft · 82mm Low Sofa
+      </a>
+    </div>
+  </div>
+
+  <!-- Step Progress Pills -->
+  <div class="mx-auto max-w-2xl grid grid-cols-3 gap-2 mb-5" role="tablist" aria-label="Sizing wizard steps">
+    <button
+      type="button"
+      data-step-tab="1"
+      role="tab"
+      aria-selected="true"
+      class="wizard-pill is-active px-2.5 py-2.5 text-left cursor-pointer flex items-center gap-2"
+    >
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold" style="background:var(--accent);color:var(--accent-ink)">1</span>
+      <span class="text-xs sm:text-sm font-bold truncate">Home &amp; Floors</span>
+    </button>
+    <button
+      type="button"
+      data-step-tab="2"
+      role="tab"
+      aria-selected="false"
+      class="wizard-pill px-2.5 py-2.5 text-left cursor-pointer flex items-center gap-2"
+    >
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold" style="background:var(--surface-strong);color:var(--ink)">2</span>
+      <span class="text-xs sm:text-sm font-bold truncate">Dock &amp; Gaps</span>
+    </button>
+    <button
+      type="button"
+      data-step-tab="3"
+      role="tab"
+      aria-selected="false"
+      class="wizard-pill px-2.5 py-2.5 text-left cursor-pointer flex items-center gap-2"
+    >
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold" style="background:var(--surface-strong);color:var(--ink)">3</span>
+      <span class="text-xs sm:text-sm font-bold truncate">Verdict &amp; SVG</span>
+    </button>
+  </div>
+
+  <!-- STEP 1 CARD -->
+  <div id="rms-step-1" class="mx-auto max-w-3xl ui-card p-5 sm:p-8 space-y-6" data-track-sec="wizard_step1">
+    <div class="flex items-center justify-between gap-2 border-b pb-4" style="border-color:var(--border)">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--accent)">Step 1 of 3</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold" style="color:var(--ink)">Home Layout &amp; Floor Mix</h2>
+      </div>
+      <span class="font-mono text-xs px-2.5 py-1 rounded-lg" style="background:var(--surface-alt);color:var(--muted)">~20 sec</span>
+    </div>
+
+    <!-- Sq Ft -->
+    <div class="space-y-2.5">
+      <div class="flex items-baseline justify-between gap-2">
+        <label for="rms-sqft" class="text-sm font-bold" style="color:var(--ink)">Cleanable Floor Area</label>
+        <span class="font-mono text-base font-extrabold" style="color:var(--accent)"><span id="rms-sqft-val">1,600</span> sq ft</span>
+      </div>
+      <input
+        id="rms-sqft"
+        name="sqft"
+        type="range"
+        min={WIZARD_BOUNDS.sqft.min}
+        max={WIZARD_BOUNDS.sqft.max}
+        step={WIZARD_BOUNDS.sqft.step}
+        value={defaultInput.sqft}
+        class="rms-slider"
+      />
+      <div class="flex flex-wrap gap-1.5">
+        {[800, 1500, 2200, 3500].map((v) => (
+          <button type="button" data-quick-sqft={v} class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border cursor-pointer" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink-soft)">
+            {v.toLocaleString()} sq ft
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Carpet % -->
+    <div class="space-y-2.5">
+      <div class="flex items-baseline justify-between gap-2">
+        <label for="rms-carpet" class="text-sm font-bold" style="color:var(--ink)">Hardwood/Tile vs Carpet Ratio</label>
+        <span class="font-mono text-sm font-bold" style="color:var(--ink)">
+          <span id="rms-hardwood-val">75</span>% Hard · <span id="rms-carpet-val" style="color:var(--accent)">25</span>% Carpet
+        </span>
+      </div>
+      <input
+        id="rms-carpet"
+        name="carpetPct"
+        type="range"
+        min={WIZARD_BOUNDS.carpetPct.min}
+        max={WIZARD_BOUNDS.carpetPct.max}
+        step={WIZARD_BOUNDS.carpetPct.step}
+        value={defaultInput.carpetPct}
+        class="rms-slider"
+      />
+      <div class="flex flex-wrap gap-1.5">
+        {[
+          { label: '5% All Hard', val: 5 },
+          { label: '25% Area Rugs', val: 25 },
+          { label: '50% Mixed', val: 50 },
+          { label: '75% Heavy Carpet', val: 75 },
+        ].map((p) => (
+          <button type="button" data-quick-carpet={p.val} class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink-soft)">
+            {p.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Threshold Height + Pets Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
+      <div class="space-y-2.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="rms-threshold" class="text-sm font-bold" style="color:var(--ink)">Tallest Threshold Lip</label>
+          <span class="font-mono text-base font-extrabold" style="color:var(--accent)"><span id="rms-threshold-val">20</span> mm</span>
+        </div>
+        <input
+          id="rms-threshold"
+          name="thresholdMm"
+          type="range"
+          min={WIZARD_BOUNDS.thresholdMm.min}
+          max={WIZARD_BOUNDS.thresholdMm.max}
+          step={WIZARD_BOUNDS.thresholdMm.step}
+          value={defaultInput.thresholdMm}
+          class="rms-slider"
+        />
+        <div class="flex justify-between font-mono text-[11px]" style="color:var(--muted)">
+          <span>15mm flat</span>
+          <span>25mm lip</span>
+          <span>40mm step</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <span class="block text-sm font-bold" style="color:var(--ink)">Shedding Pets or Long Hair?</span>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-pets-opt="1" aria-pressed="true" class="wizard-pill is-active py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer">
+            Yes · Anti-Tangle
+          </button>
+          <button type="button" data-pets-opt="0" aria-pressed="false" class="wizard-pill py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer">
+            No Pets
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-4 border-t" style="border-color:var(--border)">
+      <span class="text-xs" style="color:var(--muted)">No signup · Runs locally in your browser</span>
+      <button type="button" id="rms-next-1" class="ui-btn-primary px-6 py-3 text-sm cursor-pointer">
+        Next: Dock &amp; Clearance →
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2 CARD -->
+  <div id="rms-step-2" class="hidden mx-auto max-w-3xl ui-card p-5 sm:p-8 space-y-6" data-track-sec="wizard_step2">
+    <div class="flex items-center justify-between gap-2 border-b pb-4" style="border-color:var(--border)">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--accent)">Step 2 of 3</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold" style="color:var(--ink)">Dock Preference &amp; Furniture Clearance</h2>
+      </div>
+      <span class="font-mono text-xs px-2.5 py-1 rounded-lg" style="background:var(--surface-alt);color:var(--muted)">~15 sec</span>
+    </div>
+
+    <!-- Dock Preference -->
+    <div class="space-y-2.5">
+      <span class="block text-sm font-bold" style="color:var(--ink)">Base Station Maintenance Level</span>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button type="button" data-dock-opt="empty-only" aria-pressed="false" class="wizard-pill p-4 text-left cursor-pointer space-y-1">
+          <div class="font-bold text-sm" style="color:var(--ink)">Auto-Empty Value</div>
+          <p class="text-xs leading-snug" style="color:var(--muted)">Lower price tier, bagless or simple pad wash.</p>
+        </button>
+        <button type="button" data-dock-opt="hot-wash" aria-pressed="true" class="wizard-pill is-active p-4 text-left cursor-pointer space-y-1">
+          <div class="font-bold text-sm" style="color:var(--ink)">Hot-Water Mop Wash</div>
+          <p class="text-xs leading-snug" style="color:var(--muted)">167–176°F pad sanitization + warm-air dry.</p>
+        </button>
+        <button type="button" data-dock-opt="direct-plumb" aria-pressed="false" class="wizard-pill p-4 text-left cursor-pointer space-y-1">
+          <div class="font-bold text-sm" style="color:var(--ink)">Direct Plumbing</div>
+          <p class="text-xs leading-snug" style="color:var(--muted)">Auto clean-water refill &amp; grey-water drain line.</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- Furniture Clearance -->
+    <div class="space-y-2.5">
+      <div class="flex items-baseline justify-between gap-2">
+        <label for="rms-clearance" class="text-sm font-bold" style="color:var(--ink)">Lowest Under-Sofa / Bed Clearance</label>
+        <span class="font-mono text-base font-extrabold" style="color:var(--accent)"><span id="rms-clearance-val">98</span> mm</span>
+      </div>
+      <input
+        id="rms-clearance"
+        name="clearanceMm"
+        type="range"
+        min={WIZARD_BOUNDS.clearanceMm.min}
+        max={WIZARD_BOUNDS.clearanceMm.max}
+        step={WIZARD_BOUNDS.clearanceMm.step}
+        value={defaultInput.clearanceMm}
+        class="rms-slider"
+      />
+      <div class="flex flex-wrap gap-1.5">
+        {[
+          { label: '82mm Low Sofa', val: 82 },
+          { label: '90mm Platform Bed', val: 90 },
+          { label: '98mm Modern Couch', val: 98 },
+          { label: '108mm Open Legs', val: 108 },
+        ].map((c) => (
+          <button type="button" data-quick-clearance={c.val} class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink-soft)">
+            {c.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Obstacle Clutter -->
+    <div class="space-y-2.5">
+      <span class="block text-sm font-bold" style="color:var(--ink)">Daily Floor Clutter (Cords, Socks, Pet Toys)</span>
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" data-clutter-opt="minimal" aria-pressed="false" class="wizard-pill py-3 px-2 text-center text-xs sm:text-sm font-bold cursor-pointer">
+          Minimal
+        </button>
+        <button type="button" data-clutter-opt="moderate" aria-pressed="true" class="wizard-pill is-active py-3 px-2 text-center text-xs sm:text-sm font-bold cursor-pointer">
+          Moderate
+        </button>
+        <button type="button" data-clutter-opt="high" aria-pressed="false" class="wizard-pill py-3 px-2 text-center text-xs sm:text-sm font-bold cursor-pointer">
+          High Clutter
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 pt-4 border-t" style="border-color:var(--border)">
+      <button type="button" id="rms-back-2" class="ui-btn-secondary px-4 py-3 text-sm cursor-pointer">
+        ← Back
+      </button>
+      <button type="button" id="rms-next-2" class="ui-btn-primary px-6 py-3 text-sm cursor-pointer">
+        Calculate Engineering Verdict →
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3 CARD: VERDICT + REACTIVE SVG BLUEPRINT + TOP 3 RANKED -->
+  <div id="rms-step-3" class="hidden space-y-6" data-track-sec="wizard_verdict">
+    <!-- Live Summary & Action Toolbar -->
+    <div class="ui-card p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b pb-4" style="border-color:var(--border)">
+        <div class="space-y-1">
+          <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--teal)">
+            Step 3 · Live Engineering Verdict
+          </div>
+          <h2 id="rms-verdict-headline" class="text-xl sm:text-2xl font-extrabold" style="color:var(--ink)">
+            Top Match: {initialRanked[0].model.name} ({initialRanked[0].score}/100)
+          </h2>
+          <p id="rms-verdict-sub" class="text-xs sm:text-sm" style="color:var(--muted)">
+            1,600 sq ft · 75% Hard / 25% Carpet · 20mm Threshold · 98mm Sofa Gap
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="rms-edit-btn" class="ui-btn-secondary px-3.5 py-2 text-xs cursor-pointer">
+            ← Edit Inputs
+          </button>
+          <button type="button" id="rms-share-result" class="ui-btn-secondary px-3.5 py-2 text-xs font-bold cursor-pointer">
+            Share Result
+          </button>
+          <button type="button" id="rms-copy-reddit" class="ui-btn-secondary px-3.5 py-2 text-xs cursor-pointer">
+            Copy r/RobotVacuums Spec Check
+          </button>
+          <button type="button" id="rms-download-card" class="ui-btn-primary px-3.5 py-2 text-xs cursor-pointer">
+            Download 1200×630 PNG
+          </button>
+          <button type="button" id="rms-copy-embed" class="ui-btn-secondary px-3 py-2 text-xs font-mono cursor-pointer">
+            &lt;&gt; Embed
+          </button>
+        </div>
+      </div>
+
+      <!-- True Reactive SVG Floor-Plan & Threshold Clearance Blueprint -->
+      <div class="rounded-2xl border p-3 sm:p-4 overflow-hidden" style="background:var(--surface-alt);border-color:var(--border)">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">
+            Live Floor-Plan &amp; Clearance Blueprint
+          </span>
+          <span id="rms-svg-meta" class="font-mono text-[11px]" style="color:var(--muted)">
+            Model #1: 79.8mm body · 40mm climb · 1 charge
+          </span>
+        </div>
+        <svg
+          id="rms-blueprint-svg"
+          viewBox="0 0 680 320"
+          class="w-full h-auto block rounded-xl"
+          role="img"
+          aria-label="Reactive floor-plan zone diagram, threshold ramp height, and under-sofa LiDAR turret clearance"
+        >
+          <defs>
+            <pattern id="rms-carpet-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#D94E28" stroke-opacity="0.35" stroke-width="2" />
+            </pattern>
+            <pattern id="rms-wood-planks" width="24" height="10" patternUnits="userSpaceOnUse">
+              <path d="M0 10H24" stroke="#9CA3AF" stroke-opacity="0.22" stroke-width="1" />
+            </pattern>
+          </defs>
+
+          <!-- Background Frame -->
+          <rect x="0" y="0" width="680" height="320" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+
+          <!-- LEFT PANEL: Floor Plan Footprint -->
+          <text x="20" y="26" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--muted)">
+            1. FLOOR-PLAN MIX &amp; DOCK ZONE
+          </text>
+          <rect x="20" y="38" width="310" height="244" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1" />
+
+          <!-- Scaled Room Outer Box (dynamically resized by JS) -->
+          <g id="svg-room-group">
+            <rect id="svg-hardwood-rect" x="42" y="64" width="266" height="176" rx="6" fill="url(#rms-wood-planks)" stroke="var(--ink)" stroke-width="2" />
+            <rect id="svg-carpet-rect" x="242" y="64" width="66" height="176" rx="4" fill="url(#rms-carpet-hatch)" stroke="#D94E28" stroke-width="1.5" stroke-dasharray="4 3" />
+            <!-- Dock Footprint -->
+            <rect id="svg-dock-rect" x="52" y="74" width="38" height="24" rx="4" fill="#312E81" />
+            <text id="svg-dock-label" x="71" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">DOCK</text>
+            <!-- Direct Plumb Pipe Indicator -->
+            <path id="svg-plumb-pipe" d="M52 86 H32 V56" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-dasharray="3 2" opacity="0" />
+            <!-- Robot Disc on Floor Plan -->
+            <circle id="svg-robot-disc" cx="155" cy="152" r="18" fill="#D94E28" fill-opacity="0.18" stroke="#D94E28" stroke-width="2" />
+            <circle id="svg-robot-turret" cx="155" cy="152" r="5" fill="#D94E28" />
+          </g>
+
+          <text id="svg-sqft-caption" x="175" y="268" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--ink)">
+            1,600 sq ft · 75% Hard / 25% Carpet
+          </text>
+          <text id="svg-pet-caption" x="30" y="302" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--teal)">
+            PETS: ANTI-TANGLE REQUIRED · CLUTTER: MODERATE
+          </text>
+
+          <!-- RIGHT TOP PANEL: Threshold Climb Cross-Section -->
+          <text x="350" y="26" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--muted)">
+            2. THRESHOLD CLIMB (MM)
+          </text>
+          <rect x="350" y="38" width="310" height="114" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1" />
+          <!-- Base Floor Line -->
+          <line x1="366" y1="132" x2="644" y2="132" stroke="var(--ink)" stroke-width="2" />
+          <!-- Dynamic Threshold Step -->
+          <path id="svg-threshold-step" d="M476 132 L494 102 L644 102 L644 132 Z" fill="#D94E28" fill-opacity="0.2" stroke="#D94E28" stroke-width="2" />
+          <!-- Robot Max Climb Reference Line -->
+          <line id="svg-climb-limit-line" x1="366" y1="72" x2="644" y2="72" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="5 3" />
+          <text id="svg-climb-limit-text" x="372" y="66" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0F766E">
+            #1 Max Climb: 40mm
+          </text>
+          <text id="svg-threshold-label" x="568" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--ink)">
+            Lip: 20mm (PASS +20mm)
+          </text>
+
+          <!-- RIGHT BOTTOM PANEL: Under-Sofa Clearance Cross-Section -->
+          <text x="350" y="174" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--muted)">
+            3. UNDER-SOFA CLEARANCE (MM)
+          </text>
+          <rect x="350" y="186" width="310" height="116" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1" />
+          <!-- Floor Baseline -->
+          <line x1="366" y1="286" x2="644" y2="286" stroke="var(--ink)" stroke-width="2" />
+          <!-- Sofa Underside Beam (moves up/down with clearanceMm) -->
+          <rect id="svg-sofa-beam" x="370" y="200" width="270" height="16" rx="4" fill="#312E81" />
+          <text id="svg-sofa-label" x="505" y="211" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">
+            SOFA GAP: 98mm
+          </text>
+          <!-- Robot Body + Turret Silhouette (height scales with #1 model heightMm) -->
+          <rect id="svg-robot-body" x="455" y="242" width="100" height="44" rx="8" fill="#0F766E" fill-opacity="0.22" stroke="#0F766E" stroke-width="2" />
+          <rect id="svg-robot-dome" x="490" y="232" width="30" height="10" rx="3" fill="#0F766E" />
+          <text id="svg-clearance-status" x="505" y="271" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="var(--ink)">
+            79.8mm · PASS (+18.2mm)
+          </text>
+        </svg>
+      </div>
+
+      <!-- Inline Live Toast Feedback -->
+      <div id="rms-toast" class="hidden rounded-xl px-4 py-2.5 text-xs font-semibold" style="background:var(--teal-soft);color:var(--teal)" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Top 3 Ranked Models -->
+    <div id="rms-ranked-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {initialRanked.map((item, idx) => (
+        <article class="ui-card p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold" style={`background:${idx === 0 ? 'var(--accent)' : 'var(--surface-alt)'};color:${idx === 0 ? 'var(--accent-ink)' : 'var(--ink)'}`}>
+                #{idx + 1} · {item.verdictTag}
+              </span>
+              <span class="font-mono text-lg font-extrabold" style="color:var(--ink)">{item.score}<span class="text-xs font-normal" style="color:var(--muted)">/100</span></span>
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold" style="color:var(--ink)">{item.model.name}</h3>
+              <p class="text-xs mt-1 leading-relaxed" style="color:var(--muted)">{item.model.summary}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+              <div class="rounded-lg p-2" style="background:var(--surface-alt)">
+                <div style="color:var(--muted)">Suction</div>
+                <div class="font-bold" style="color:var(--ink)">{item.model.suctionPa.toLocaleString()} Pa</div>
+              </div>
+              <div class="rounded-lg p-2" style="background:var(--surface-alt)">
+                <div style="color:var(--muted)">Climb / Height</div>
+                <div class="font-bold" style="color:var(--ink)">{item.model.thresholdMm}mm / {item.model.heightMm}mm</div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2 pt-3 border-t" style="border-color:var(--border)">
+            <a
+              href={`/api/go?p=${item.model.affiliateSlug}&pos=wizard_rank_${idx + 1}`}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class={`${idx === 0 ? 'ui-btn-primary' : 'ui-btn-secondary'} block w-full text-center px-4 py-2.5 text-xs font-bold`}
+            >
+              Check {item.model.shortName} on Amazon →
+            </a>
+            <a href={modelCompareLinkMap[item.model.id]} class="block w-full text-center text-xs font-semibold hover:underline" style="color:var(--muted)">
+              Read Head-to-Head Test →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="text-[11px] text-center" style="color:var(--muted)">
+      FTC Disclosure: Amazon links route through <code class="font-mono">/api/go</code> with tag <code class="font-mono">fieldspec-20</code>. As an Amazon Associate, RoboMopSizer earns from qualifying purchases at zero extra cost to you.
+    </p>
+  </div>
+</section>
+
+<script id="rms-engine-data" type="application/json" set:html={serializedData} />
+
+<script>
+  import { safeCopyText, markLivePreviewOnce } from '../lib/checkout-client';
+  import { shareCanvasOrText } from '../lib/share-native';
+
+  interface ModelData {
+    id: string;
+    name: string;
+    shortName: string;
+    brand: string;
+    affiliateSlug: string;
+    suctionPa: number;
+    thresholdMm: number;
+    heightMm: number;
+    washTempF: number;
+    mopType: string;
+    mopSystem: string;
+    mopLiftMm: number;
+    mopDetachable: boolean;
+    antiTangleBrush: boolean;
+    brushSystem: string;
+    batteryWh: number;
+    singleChargeSqft: number;
+    directPlumbKit: boolean;
+    obstacleTier: number;
+    obstacleSystem: string;
+    msrpTier: string;
+    summary: string;
+  }
+
+  const rawNode = document.getElementById('rms-engine-data');
+  if (rawNode) {
+    const payload = JSON.parse(rawNode.textContent || '{}');
+    const MODELS: ModelData[] = payload.models || [];
+    const BOUNDS = payload.bounds;
+    const COMPARE_LINKS: Record<string, string> = payload.compareLinks || {};
+
+    const state = {
+      step: 1,
+      sqft: BOUNDS.sqft.default as number,
+      carpetPct: BOUNDS.carpetPct.default as number,
+      thresholdMm: BOUNDS.thresholdMm.default as number,
+      pets: true,
+      dockPref: 'hot-wash' as 'empty-only' | 'hot-wash' | 'direct-plumb',
+      clearanceMm: BOUNDS.clearanceMm.default as number,
+      clutter: 'moderate' as 'minimal' | 'moderate' | 'high',
+    };
+
+    const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+    function scoreAll() {
+      const hardFloorPct = 100 - state.carpetPct;
+      return MODELS.map((m) => {
+        let score = 68;
+        const reasons: string[] = [];
+        const warnings: string[] = [];
+
+        const thresholdMarginMm = m.thresholdMm - state.thresholdMm;
+        const passesThreshold = thresholdMarginMm >= 0;
+        if (passesThreshold) {
+          score += thresholdMarginMm >= 15 ? 10 : 6;
+          if (state.thresholdMm >= 25) reasons.push(`Clears ${state.thresholdMm}mm lip (${m.thresholdMm}mm max).`);
+        } else {
+          score -= Math.min(38, 18 + Math.abs(thresholdMarginMm) * 1.4);
+          warnings.push(`Blocked by ${state.thresholdMm}mm lip (${m.thresholdMm}mm max).`);
+        }
+
+        const clearanceMarginMm = Number((state.clearanceMm - m.heightMm).toFixed(1));
+        const passesClearance = clearanceMarginMm >= 0;
+        if (passesClearance) {
+          score += clearanceMarginMm >= 8 ? 8 : 5;
+          if (state.clearanceMm <= 95) reasons.push(`Fits ${state.clearanceMm}mm sofa (${m.heightMm}mm body).`);
+        } else {
+          score -= Math.min(34, 15 + Math.abs(clearanceMarginMm) * 1.3);
+          warnings.push(`Too tall for ${state.clearanceMm}mm sofa (${m.heightMm}mm body).`);
+        }
+
+        if (hardFloorPct >= 75) {
+          if (m.mopType === 'roller') {
+            score += 11;
+            reasons.push(`Self-rinsing roller mop ideal for ${hardFloorPct}% hard floors.`);
+          } else if (m.washTempF >= 165) {
+            score += 7;
+            reasons.push(`${m.washTempF}°F hot-water wash cuts hard-floor grease.`);
+          }
+        } else if (state.carpetPct >= 50) {
+          if (m.mopDetachable || m.mopType === 'retracting-pad') {
+            score += 10;
+            reasons.push(`Keeps ${state.carpetPct}% carpet dry (${m.mopDetachable ? 'auto-detach' : 'retracting'} mop).`);
+          } else if (m.mopLiftMm >= 15) {
+            score += 6;
+            reasons.push(`${m.mopLiftMm}mm mop lift clears medium rugs.`);
+          } else {
+            score -= 5;
+            warnings.push(`10–12mm lift can graze high-pile carpet.`);
+          }
+          if (m.suctionPa >= 18000) score += 6;
+          else if (m.suctionPa < 10000) score -= 5;
+        } else {
+          if (m.suctionPa >= 18000) score += 5;
+          if (m.mopDetachable || m.mopLiftMm >= 12) score += 4;
+        }
+
+        if (state.pets) {
+          if (m.antiTangleBrush) {
+            score += 6;
+            reasons.push('Anti-tangle brush handles pet hair.');
+          } else {
+            score -= 8;
+            warnings.push('Standard brush wraps long pet hair.');
+          }
+        }
+
+        if (state.dockPref === 'direct-plumb') {
+          if (m.directPlumbKit) {
+            score += 8;
+            reasons.push('Official direct-plumbing hookup supported.');
+          } else {
+            score -= 12;
+            warnings.push('No official direct-plumbing kit.');
+          }
+        } else if (state.dockPref === 'hot-wash') {
+          if (m.washTempF >= 165) score += 6;
+          else if (m.washTempF < 130) score -= 7;
+        } else if (m.id === 'shark-powerdetect-nevertouch-pro' || m.id === 'dreame-l40-ultra') {
+          score += 7;
+          reasons.push('Strong value tier for auto-empty focus.');
+        }
+
+        if (state.clutter === 'high') {
+          if (m.obstacleTier === 3) {
+            score += 8;
+            reasons.push('Tier-3 AI vision dodges cords & socks.');
+          } else if (m.obstacleTier === 1) {
+            score -= 14;
+            warnings.push('No RGB camera — prone to cord jams.');
+          } else {
+            score -= 3;
+          }
+        }
+
+        const rechargeCycles = Math.max(0, Math.ceil(state.sqft / m.singleChargeSqft) - 1);
+        if (rechargeCycles === 0) {
+          score += 4;
+          if (state.sqft >= 2000) reasons.push(`${m.batteryWh} Wh finishes ${state.sqft.toLocaleString()} sq ft in 1 charge.`);
+        } else if (rechargeCycles >= 2) {
+          score -= 6;
+          warnings.push(`Needs ${rechargeCycles} recharge stops.`);
+        } else {
+          score -= 2;
+        }
+
+        const bounded = Math.max(18, Math.min(99, Math.round(score)));
+        const verdictTag =
+          !passesThreshold || !passesClearance
+            ? 'Physical Fit Warning'
+            : bounded >= 88
+              ? 'Exact Match'
+              : bounded >= 76
+                ? 'Strong Fit'
+                : 'Workable Tradeoff';
+
+        return {
+          model: m,
+          score: bounded,
+          passesThreshold,
+          thresholdMarginMm,
+          passesClearance,
+          clearanceMarginMm,
+          rechargeCycles,
+          verdictTag,
+          reasons: reasons.slice(0, 3),
+          warnings: warnings.slice(0, 2),
+        };
+      }).sort((a, b) => b.score - a.score || b.model.suctionPa - a.model.suctionPa);
+    }
+
+    const sqftInput = document.getElementById('rms-sqft') as HTMLInputElement | null;
+    const carpetInput = document.getElementById('rms-carpet') as HTMLInputElement | null;
+    const thresholdInput = document.getElementById('rms-threshold') as HTMLInputElement | null;
+    const clearanceInput = document.getElementById('rms-clearance') as HTMLInputElement | null;
+
+    function showToast(msg: string) {
+      const el = document.getElementById('rms-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      window.setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function syncControls() {
+      if (sqftInput) sqftInput.value = String(state.sqft);
+      if (carpetInput) carpetInput.value = String(state.carpetPct);
+      if (thresholdInput) thresholdInput.value = String(state.thresholdMm);
+      if (clearanceInput) clearanceInput.value = String(state.clearanceMm);
+
+      const setTxt = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('rms-sqft-val', state.sqft.toLocaleString());
+      setTxt('rms-carpet-val', String(state.carpetPct));
+      setTxt('rms-hardwood-val', String(100 - state.carpetPct));
+      setTxt('rms-threshold-val', String(state.thresholdMm));
+      setTxt('rms-clearance-val', String(state.clearanceMm));
+
+      document.querySelectorAll<HTMLElement>('[data-pets-opt]').forEach((b) => {
+        const active = (b.dataset.petsOpt === '1') === state.pets;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('is-active', active);
+      });
+      document.querySelectorAll<HTMLElement>('[data-dock-opt]').forEach((b) => {
+        const active = b.dataset.dockOpt === state.dockPref;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('is-active', active);
+      });
+      document.querySelectorAll<HTMLElement>('[data-clutter-opt]').forEach((b) => {
+        const active = b.dataset.clutterOpt === state.clutter;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('is-active', active);
+      });
+    }
+
+    function updateSvgBlueprint(top: ReturnType<typeof scoreAll>[0]) {
+      // 1. Floor-plan room scaling by sqft (400..4500 -> width 150..274, height 105..182)
+      const areaRatio = (state.sqft - BOUNDS.sqft.min) / (BOUNDS.sqft.max - BOUNDS.sqft.min);
+      const roomW = Math.round(150 + areaRatio * 124);
+      const roomH = Math.round(108 + areaRatio * 74);
+      const roomX = Math.round(175 - roomW / 2);
+      const roomY = Math.round(152 - roomH / 2);
+
+      const hwRect = document.getElementById('svg-hardwood-rect');
+      const cpRect = document.getElementById('svg-carpet-rect');
+      const dockRect = document.getElementById('svg-dock-rect');
+      const dockLbl = document.getElementById('svg-dock-label');
+      const plumbPipe = document.getElementById('svg-plumb-pipe');
+      const robotDisc = document.getElementById('svg-robot-disc');
+      const robotTurret = document.getElementById('svg-robot-turret');
+
+      hwRect?.setAttribute('x', String(roomX));
+      hwRect?.setAttribute('y', String(roomY));
+      hwRect?.setAttribute('width', String(roomW));
+      hwRect?.setAttribute('height', String(roomH));
+
+      const carpetW = Math.round((roomW * state.carpetPct) / 100);
+      if (cpRect) {
+        cpRect.setAttribute('x', String(roomX + roomW - carpetW));
+        cpRect.setAttribute('y', String(roomY));
+        cpRect.setAttribute('width', String(carpetW));
+        cpRect.setAttribute('height', String(roomH));
+        cpRect.setAttribute('opacity', carpetW > 0 ? '1' : '0');
+      }
+
+      const dockX = roomX + 8;
+      const dockY = roomY + 8;
+      dockRect?.setAttribute('x', String(dockX));
+      dockRect?.setAttribute('y', String(dockY));
+      dockRect?.setAttribute('fill', state.dockPref === 'direct-plumb' ? '#0F766E' : '#312E81');
+      if (dockLbl) {
+        dockLbl.setAttribute('x', String(dockX + 19));
+        dockLbl.setAttribute('y', String(dockY + 15));
+        dockLbl.textContent = state.dockPref === 'direct-plumb' ? 'PLUMB' : state.dockPref === 'empty-only' ? 'BASE' : 'HOT';
+      }
+      if (plumbPipe) {
+        plumbPipe.setAttribute('d', `M${dockX} ${dockY + 12} H${roomX - 10} V48`);
+        plumbPipe.setAttribute('opacity', state.dockPref === 'direct-plumb' ? '1' : '0');
+      }
+      robotDisc?.setAttribute('cx', String(roomX + Math.round(roomW * 0.45)));
+      robotDisc?.setAttribute('cy', String(roomY + Math.round(roomH * 0.58)));
+      robotTurret?.setAttribute('cx', String(roomX + Math.round(roomW * 0.45)));
+      robotTurret?.setAttribute('cy', String(roomY + Math.round(roomH * 0.58)));
+
+      const sqftCap = document.getElementById('svg-sqft-caption');
+      if (sqftCap) sqftCap.textContent = `${state.sqft.toLocaleString()} sq ft · ${100 - state.carpetPct}% Hard / ${state.carpetPct}% Carpet`;
+      const petCap = document.getElementById('svg-pet-caption');
+      if (petCap) petCap.textContent = `PETS: ${state.pets ? 'ANTI-TANGLE' : 'STANDARD'} · CLUTTER: ${state.clutter.toUpperCase()}`;
+
+      // 2. Threshold Cross-Section (baseline y=132, 1.45px per mm)
+      const stepPx = Math.round(state.thresholdMm * 1.45);
+      const stepY = 132 - stepPx;
+      const stepPath = document.getElementById('svg-threshold-step');
+      const passColor = top.passesThreshold ? '#0F766E' : '#DC2626';
+      if (stepPath) {
+        stepPath.setAttribute('d', `M476 132 L492 ${stepY} L644 ${stepY} L644 132 Z`);
+        stepPath.setAttribute('stroke', passColor);
+        stepPath.setAttribute('fill', passColor);
+      }
+      const climbPx = Math.min(72, Math.round(top.model.thresholdMm * 1.45));
+      const climbY = 132 - climbPx;
+      const climbLine = document.getElementById('svg-climb-limit-line');
+      const climbText = document.getElementById('svg-climb-limit-text');
+      const thLabel = document.getElementById('svg-threshold-label');
+      climbLine?.setAttribute('y1', String(climbY));
+      climbLine?.setAttribute('y2', String(climbY));
+      climbLine?.setAttribute('stroke', passColor);
+      if (climbText) {
+        climbText.setAttribute('y', String(Math.max(54, climbY - 5)));
+        climbText.setAttribute('fill', passColor);
+        climbText.textContent = `${top.model.shortName} Max Climb: ${top.model.thresholdMm}mm`;
+      }
+      if (thLabel) {
+        thLabel.textContent = top.passesThreshold
+          ? `Lip: ${state.thresholdMm}mm (PASS +${top.thresholdMarginMm}mm)`
+          : `Lip: ${state.thresholdMm}mm (FAIL ${top.thresholdMarginMm}mm)`;
+      }
+
+      // 3. Under-Sofa Clearance Cross-Section (floor y=286, scale 0.72px per mm)
+      const gapPx = Math.round(state.clearanceMm * 0.72);
+      const sofaY = 286 - gapPx - 16;
+      const sofaBeam = document.getElementById('svg-sofa-beam');
+      const sofaLbl = document.getElementById('svg-sofa-label');
+      sofaBeam?.setAttribute('y', String(sofaY));
+      if (sofaLbl) {
+        sofaLbl.setAttribute('y', String(sofaY + 11));
+        sofaLbl.textContent = `SOFA UNDERSIDE GAP: ${state.clearanceMm}mm`;
+      }
+
+      const robotHpx = Math.round(top.model.heightMm * 0.72);
+      const hasTurret = top.model.heightMm >= 95;
+      const domeH = hasTurret ? 9 : 0;
+      const bodyH = robotHpx - domeH;
+      const bodyY = 286 - bodyH;
+      const clearColor = top.passesClearance ? '#0F766E' : '#DC2626';
+
+      const rBody = document.getElementById('svg-robot-body');
+      const rDome = document.getElementById('svg-robot-dome');
+      const cStatus = document.getElementById('svg-clearance-status');
+      if (rBody) {
+        rBody.setAttribute('y', String(bodyY));
+        rBody.setAttribute('height', String(bodyH));
+        rBody.setAttribute('stroke', clearColor);
+        rBody.setAttribute('fill', clearColor);
+      }
+      if (rDome) {
+        rDome.setAttribute('y', String(bodyY - domeH));
+        rDome.setAttribute('height', String(domeH));
+        rDome.setAttribute('fill', clearColor);
+        rDome.setAttribute('opacity', hasTurret ? '1' : '0');
+      }
+      if (cStatus) {
+        cStatus.textContent = top.passesClearance
+          ? `${top.model.heightMm}mm · PASS (+${top.clearanceMarginMm}mm)`
+          : `${top.model.heightMm}mm · TOO TALL (${top.clearanceMarginMm}mm)`;
+      }
+    }
+
+    function renderVerdict() {
+      const ranked = scoreAll().slice(0, 3);
+      const top = ranked[0];
+      updateSvgBlueprint(top);
+
+      const hEl = document.getElementById('rms-verdict-headline');
+      const subEl = document.getElementById('rms-verdict-sub');
+      const metaEl = document.getElementById('rms-svg-meta');
+      if (hEl) hEl.textContent = `Top Match: ${top.model.name} (${top.score}/100)`;
+      if (subEl) {
+        subEl.textContent = `${state.sqft.toLocaleString()} sq ft · ${100 - state.carpetPct}% Hard / ${state.carpetPct}% Carpet · ${state.thresholdMm}mm Lip · ${state.clearanceMm}mm Sofa Gap`;
+      }
+      if (metaEl) {
+        const charges = top.rechargeCycles === 0 ? '1 charge' : `${top.rechargeCycles + 1} charges`;
+        metaEl.textContent = `#1 ${top.model.shortName}: ${top.model.heightMm}mm tall · ${top.model.thresholdMm}mm climb · ${charges}`;
+      }
+
+      const grid = document.getElementById('rms-ranked-grid');
+      if (grid) {
+        grid.innerHTML = ranked
+          .map((item, idx) => {
+            const cmpHref = COMPARE_LINKS[item.model.id] || '/compare/';
+            const goHref = ['/api/go?p=', encodeURIComponent(item.model.affiliateSlug), '&pos=wizard_rank_', String(idx + 1)].join('');
+            const badgeStyle =
+              idx === 0
+                ? 'background:var(--accent);color:var(--accent-ink)'
+                : 'background:var(--surface-alt);color:var(--ink)';
+            const thBadge = item.passesThreshold
+              ? `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold" style="background:var(--teal-soft);color:var(--teal)">Climb PASS +${item.thresholdMarginMm}mm</span>`
+              : `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold" style="background:var(--danger-soft);color:var(--danger)">Climb FAIL ${item.thresholdMarginMm}mm</span>`;
+            const clBadge = item.passesClearance
+              ? `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold" style="background:var(--teal-soft);color:var(--teal)">Sofa PASS +${item.clearanceMarginMm}mm</span>`
+              : `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold" style="background:var(--danger-soft);color:var(--danger)">Sofa FAIL ${item.clearanceMarginMm}mm</span>`;
+            const notes = [...item.reasons.map((r) => `<li style="color:var(--ink-soft)">✓ ${r}</li>`), ...item.warnings.map((w) => `<li style="color:var(--danger)">! ${w}</li>`)].join('');
+            return `
+              <article class="ui-card p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold" style="${badgeStyle}">#${idx + 1} · ${item.verdictTag}</span>
+                    <span class="font-mono text-lg font-extrabold" style="color:var(--ink)">${item.score}<span class="text-xs font-normal" style="color:var(--muted)">/100</span></span>
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-extrabold" style="color:var(--ink)">${item.model.name}</h3>
+                    <div class="flex flex-wrap gap-1.5 mt-2">${thBadge}${clBadge}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                    <div class="rounded-lg p-2" style="background:var(--surface-alt)">
+                      <div style="color:var(--muted)">Suction / Wash</div>
+                      <div class="font-bold" style="color:var(--ink)">${item.model.suctionPa.toLocaleString()} Pa · ${item.model.washTempF}°F</div>
+                    </div>
+                    <div class="rounded-lg p-2" style="background:var(--surface-alt)">
+                      <div style="color:var(--muted)">Battery / Tier</div>
+                      <div class="font-bold" style="color:var(--ink)">${item.model.batteryWh} Wh · ${item.rechargeCycles === 0 ? '1 pass' : `${item.rechargeCycles + 1} passes`}</div>
+                    </div>
+                  </div>
+                  <ul class="space-y-1 text-xs leading-relaxed">${notes}</ul>
+                </div>
+                <div class="space-y-2 pt-3 border-t" style="border-color:var(--border)">
+                  <a href="${goHref}" target="_blank" rel="sponsored nofollow noopener" class="${idx === 0 ? 'ui-btn-primary' : 'ui-btn-secondary'} block w-full text-center px-4 py-2.5 text-xs font-bold">
+                    Check ${item.model.shortName} on Amazon →
+                  </a>
+                  <a href="${cmpHref}" class="block w-full text-center text-xs font-semibold hover:underline" style="color:var(--muted)">
+                    Compare Specs &amp; Walk-Away Limits →
+                  </a>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function setStep(n: number) {
+      state.step = n;
+      [1, 2, 3].forEach((i) => {
+        const panel = document.getElementById(`rms-step-${i}`);
+        if (panel) panel.classList.toggle('hidden', i !== n);
+        const tab = document.querySelector<HTMLElement>(`[data-step-tab="${i}"]`);
+        if (tab) {
+          tab.setAttribute('aria-selected', String(i === n));
+          tab.classList.toggle('is-active', i === n);
+          const badge = tab.querySelector('span');
+          if (badge) {
+            badge.style.background = i <= n ? 'var(--accent)' : 'var(--surface-strong)';
+            badge.style.color = i <= n ? 'var(--accent-ink)' : 'var(--ink)';
+          }
+        }
+      });
+      if (n === 3) {
+        renderVerdict();
+        markLivePreviewOnce(`sqft=${state.sqft}&th=${state.thresholdMm}&cl=${state.clearanceMm}`);
+      }
+    }
+
+    function buildCurrentUrl(embed = false) {
+      const u = new URL(location.origin + '/');
+      if (embed) u.searchParams.set('embed', '1');
+      u.searchParams.set('sqft', String(state.sqft));
+      u.searchParams.set('carpet', String(state.carpetPct));
+      u.searchParams.set('threshold', String(state.thresholdMm));
+      u.searchParams.set('pets', state.pets ? '1' : '0');
+      u.searchParams.set('clearance', String(state.clearanceMm));
+      u.searchParams.set('dock', state.dockPref);
+      u.searchParams.set('clutter', state.clutter);
+      return u.toString();
+    }
+
+    // Bind sliders
+    sqftInput?.addEventListener('input', () => {
+      state.sqft = clamp(Number(sqftInput.value), BOUNDS.sqft.min, BOUNDS.sqft.max);
+      syncControls();
+    });
+    carpetInput?.addEventListener('input', () => {
+      state.carpetPct = clamp(Number(carpetInput.value), BOUNDS.carpetPct.min, BOUNDS.carpetPct.max);
+      syncControls();
+    });
+    thresholdInput?.addEventListener('input', () => {
+      state.thresholdMm = clamp(Number(thresholdInput.value), BOUNDS.thresholdMm.min, BOUNDS.thresholdMm.max);
+      syncControls();
+    });
+    clearanceInput?.addEventListener('input', () => {
+      state.clearanceMm = clamp(Number(clearanceInput.value), BOUNDS.clearanceMm.min, BOUNDS.clearanceMm.max);
+      syncControls();
+    });
+
+    // Quick chips & option pills
+    document.querySelectorAll<HTMLElement>('[data-quick-sqft]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.sqft = Number(b.dataset.quickSqft);
+        syncControls();
+      })
+    );
+    document.querySelectorAll<HTMLElement>('[data-quick-carpet]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.carpetPct = Number(b.dataset.quickCarpet);
+        syncControls();
+      })
+    );
+    document.querySelectorAll<HTMLElement>('[data-quick-clearance]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.clearanceMm = Number(b.dataset.quickClearance);
+        syncControls();
+      })
+    );
+    document.querySelectorAll<HTMLElement>('[data-pets-opt]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.pets = b.dataset.petsOpt === '1';
+        syncControls();
+      })
+    );
+    document.querySelectorAll<HTMLElement>('[data-dock-opt]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.dockPref = (b.dataset.dockOpt as any) || 'hot-wash';
+        syncControls();
+      })
+    );
+    document.querySelectorAll<HTMLElement>('[data-clutter-opt]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.clutter = (b.dataset.clutterOpt as any) || 'moderate';
+        syncControls();
+      })
+    );
+
+    // Step navigation
+    document.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((tab) =>
+      tab.addEventListener('click', () => setStep(Number(tab.dataset.stepTab) || 1))
+    );
+    document.getElementById('rms-next-1')?.addEventListener('click', () => setStep(2));
+    document.getElementById('rms-back-2')?.addEventListener('click', () => setStep(1));
+    document.getElementById('rms-next-2')?.addEventListener('click', () => setStep(3));
+    document.getElementById('rms-edit-btn')?.addEventListener('click', () => setStep(1));
+    document.getElementById('rms-skip-verdict')?.addEventListener('click', () => setStep(3));
+
+    // 1-Click Popular Floor-Plan Chips -> hydrate & jump straight to Step 3
+    document.querySelectorAll<HTMLAnchorElement>('[data-preset-chip]').forEach((chip) => {
+      chip.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        if (chip.dataset.sqft) state.sqft = clamp(Number(chip.dataset.sqft), BOUNDS.sqft.min, BOUNDS.sqft.max);
+        if (chip.dataset.carpet) state.carpetPct = clamp(Number(chip.dataset.carpet), BOUNDS.carpetPct.min, BOUNDS.carpetPct.max);
+        if (chip.dataset.threshold) state.thresholdMm = clamp(Number(chip.dataset.threshold), BOUNDS.thresholdMm.min, BOUNDS.thresholdMm.max);
+        if (chip.dataset.clearance) state.clearanceMm = clamp(Number(chip.dataset.clearance), BOUNDS.clearanceMm.min, BOUNDS.clearanceMm.max);
+        if (chip.dataset.pets) state.pets = chip.dataset.pets === '1';
+        syncControls();
+        setStep(3);
+        try {
+          history.replaceState(null, '', chip.getAttribute('href') || buildCurrentUrl(false));
+        } catch {}
+      });
+    });
+
+    // Viral Actions: Native Web Share API with @mf/core safeCopyText fallback
+    document.getElementById('rms-share-result')?.addEventListener('click', async () => {
+      const top = scoreAll()[0];
+      const shareUrl = buildCurrentUrl(false);
+      const shareTitle = `My 2026 Robot Mop Fit: ${top.model.name} (${top.score}/100)`;
+      const shareText = `${state.sqft.toLocaleString()} sq ft · ${100 - state.carpetPct}% hard / ${state.carpetPct}% carpet · ${state.thresholdMm}mm lip · ${state.clearanceMm}mm sofa gap → #1 ${top.model.name}`;
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+          showToast('Shared your floor-plan verdict.');
+          return;
+        } catch (err: any) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const ok = await safeCopyText(`${shareTitle}\n${shareText}\n${shareUrl}`);
+      showToast(ok ? 'Copied shareable verdict link to clipboard.' : 'Copy blocked by browser — use the URL bar.');
+    });
+
+    // Viral Actions: Copy r/RobotVacuums Spec Check
+    document.getElementById('rms-copy-reddit')?.addEventListener('click', async () => {
+      const top3 = scoreAll().slice(0, 3);
+      const md = [
+        `**Home Spec Check (RoboMopSizer 2026)**`,
+        `- Area: ${state.sqft.toLocaleString()} sq ft (${100 - state.carpetPct}% hard floor / ${state.carpetPct}% carpet)`,
+        `- Tallest threshold: ${state.thresholdMm}mm | Lowest sofa clearance: ${state.clearanceMm}mm`,
+        `- Pets: ${state.pets ? 'Yes (anti-tangle needed)' : 'No'} | Dock: ${state.dockPref} | Clutter: ${state.clutter}`,
+        ``,
+        `**Top 3 Physical-Fit Matches:**`,
+        ...top3.map(
+          (r, i) =>
+            `${i + 1}. **${r.model.name}** (${r.score}/100) — ${r.model.suctionPa.toLocaleString()} Pa, ${r.model.thresholdMm}mm climb, ${r.model.heightMm}mm tall, ${r.model.washTempF}°F wash`
+        ),
+        ``,
+        `Verify blueprint: ${buildCurrentUrl(false)}`,
+      ].join('\n');
+      const ok = await safeCopyText(md);
+      showToast(ok ? 'Copied r/RobotVacuums spec check to clipboard.' : 'Copy blocked by browser — select text manually.');
+    });
+
+    // Viral Actions: Copy <> Embed Snippet
+    document.getElementById('rms-copy-embed')?.addEventListener('click', async () => {
+      const snippet = `<iframe src="${buildCurrentUrl(true)}" width="100%" height="760" style="border:1px solid #E5DEC9;border-radius:16px;" loading="lazy" title="RoboMopSizer 2026 Floor-Plan Sizer"></iframe>`;
+      const ok = await safeCopyText(snippet);
+      showToast(ok ? 'Copied responsive <> Embed iframe snippet.' : 'Unable to copy embed code.');
+    });
+
+    // Viral Actions: Download 1200x630 Shareable PNG Spec Card
+    document.getElementById('rms-download-card')?.addEventListener('click', async () => {
+      const top3 = scoreAll().slice(0, 3);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Warm Clay-inspired background
+      ctx.fillStyle = '#FAF7F0';
+      ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#E5DEC9';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(36, 36, 1128, 558, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      // Header bar
+      ctx.fillStyle = '#D94E28';
+      ctx.font = '700 18px monospace';
+      ctx.fillText('ROBOMOPSIZER · 2026 FLOOR-PLAN ENGINEERING VERDICT', 72, 92);
+
+      ctx.fillStyle = '#111827';
+      ctx.font = '800 38px sans-serif';
+      ctx.fillText(`#1 Match: ${top3[0].model.name} (${top3[0].score}/100)`, 72, 146);
+
+      ctx.fillStyle = '#4B5563';
+      ctx.font = '500 20px monospace';
+      ctx.fillText(
+        `${state.sqft.toLocaleString()} sq ft  |  ${100 - state.carpetPct}% Hard / ${state.carpetPct}% Carpet  |  ${state.thresholdMm}mm Lip  |  ${state.clearanceMm}mm Sofa Gap`,
+        72,
+        188
+      );
+
+      // Divider
+      ctx.strokeStyle = '#E5DEC9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(72, 214);
+      ctx.lineTo(1128, 214);
+      ctx.stroke();
+
+      // Top 3 Cards
+      top3.forEach((item, idx) => {
+        const x = 72 + idx * 358;
+        ctx.fillStyle = idx === 0 ? '#FDECE7' : '#F3EEE3';
+        ctx.beginPath();
+        ctx.roundRect(x, 244, 338, 276, 16);
+        ctx.fill();
+
+        ctx.fillStyle = idx === 0 ? '#D94E28' : '#312E81';
+        ctx.font = '700 16px monospace';
+        ctx.fillText(`#${idx + 1} · ${item.verdictTag.toUpperCase()} · ${item.score}/100`, x + 20, 282);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = '800 22px sans-serif';
+        ctx.fillText(item.model.shortName, x + 20, 322);
+
+        ctx.fillStyle = '#374151';
+        ctx.font = '600 16px monospace';
+        ctx.fillText(`Suction: ${item.model.suctionPa.toLocaleString()} Pa`, x + 20, 366);
+        ctx.fillText(`Climb:   ${item.model.thresholdMm}mm (${item.passesThreshold ? 'PASS' : 'FAIL'})`, x + 20, 398);
+        ctx.fillText(`Height:  ${item.model.heightMm}mm (${item.passesClearance ? 'PASS' : 'FAIL'})`, x + 20, 430);
+        ctx.fillText(`Wash:    ${item.model.washTempF}°F · ${item.model.batteryWh} Wh`, x + 20, 462);
+        ctx.fillStyle = '#0F766E';
+        ctx.fillText(item.model.msrpTier, x + 20, 496);
+      });
+
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '600 16px monospace';
+      ctx.fillText('Verify your home dimensions free at robomopsizer.com', 72, 562);
+
+      await shareCanvasOrText({
+        title: `My 2026 Robot Mop Fit: ${top3[0].model.name}`,
+        text: `${state.sqft} sq ft, ${state.thresholdMm}mm threshold, ${state.clearanceMm}mm sofa gap → #1 ${top3[0].model.name}`,
+        url: buildCurrentUrl(false),
+        canvas,
+        fileName: `robomopsizer-${state.sqft}sqft-${state.thresholdMm}mm.png`,
+      });
+      showToast('1200×630 Spec Card PNG ready.');
+    });
+
+    // Hydrate from URL params (?sqft=&carpet=&threshold=&pets=&clearance=&dock=&clutter=)
+    const qp = new URLSearchParams(location.search);
+    const hasPreset = ['sqft', 'carpet', 'threshold', 'pets', 'clearance', 'dock', 'clutter'].some((k) => qp.has(k));
+    if (hasPreset) {
+      if (qp.has('sqft')) state.sqft = clamp(Number(qp.get('sqft')), BOUNDS.sqft.min, BOUNDS.sqft.max);
+      if (qp.has('carpet')) state.carpetPct = clamp(Number(qp.get('carpet')), BOUNDS.carpetPct.min, BOUNDS.carpetPct.max);
+      if (qp.has('threshold')) state.thresholdMm = clamp(Number(qp.get('threshold')), BOUNDS.thresholdMm.min, BOUNDS.thresholdMm.max);
+      if (qp.has('clearance')) state.clearanceMm = clamp(Number(qp.get('clearance')), BOUNDS.clearanceMm.min, BOUNDS.clearanceMm.max);
+      if (qp.has('pets')) state.pets = qp.get('pets') === '1' || qp.get('pets') === 'true';
+      if (qp.get('dock') === 'empty-only' || qp.get('dock') === 'direct-plumb' || qp.get('dock') === 'hot-wash') {
+        state.dockPref = qp.get('dock') as any;
+      }
+      if (qp.get('clutter') === 'minimal' || qp.get('clutter') === 'high' || qp.get('clutter') === 'moderate') {
+        state.clutter = qp.get('clutter') as any;
+      }
+      syncControls();
+      setStep(3);
+    } else {
+      syncControls();
+    }
+  }
+</script>

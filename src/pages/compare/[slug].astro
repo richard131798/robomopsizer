@@ -1,0 +1,274 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import {
+  COMPARE_MATCHUPS,
+  ROOM_SCENARIOS,
+  getModelById,
+  buildWizardQuery,
+  type CompareMatchup,
+} from '../../data/robomops';
+
+export function getStaticPaths() {
+  return COMPARE_MATCHUPS.map((matchup) => ({
+    params: { slug: matchup.slug },
+    props: { matchup },
+  }));
+}
+
+interface Props {
+  matchup: CompareMatchup;
+}
+
+const { matchup } = Astro.props;
+const modelA = getModelById(matchup.modelAId)!;
+const modelB = getModelById(matchup.modelBId)!;
+const winner = getModelById(matchup.winnerId)!;
+const runnerUp = winner.id === modelA.id ? modelB : modelA;
+const relatedMatchups = COMPARE_MATCHUPS.filter((m) => m.slug !== matchup.slug).slice(0, 4);
+const relatedRooms = ROOM_SCENARIOS.slice(0, 3);
+const deepLink = buildWizardQuery(matchup.presetInput);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE.url}/compare/` },
+    { '@type': 'ListItem', position: 3, name: matchup.h1, item: `${SITE.url}/compare/${matchup.slug}/` },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: matchup.h1,
+  description: matchup.answerFirst,
+  url: `${SITE.url}/compare/${matchup.slug}/`,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: `Should I buy the ${modelA.name} or ${modelB.name} in 2026?`,
+      acceptedAnswer: { '@type': 'Answer', text: matchup.answerFirst },
+    },
+    {
+      '@type': 'Question',
+      name: `When should I skip the ${modelA.shortName} and ${modelB.shortName}?`,
+      acceptedAnswer: { '@type': 'Answer', text: matchup.whoShouldSkip },
+    },
+  ],
+};
+
+const specRows = [
+  { label: 'Peak Suction', a: `${modelA.suctionPa.toLocaleString()} Pa`, b: `${modelB.suctionPa.toLocaleString()} Pa` },
+  { label: 'Max Threshold Climb', a: `${modelA.thresholdMm} mm`, b: `${modelB.thresholdMm} mm` },
+  { label: 'Body / Turret Height', a: `${modelA.heightMm} mm`, b: `${modelB.heightMm} mm` },
+  { label: 'Hot-Water Mop Wash', a: `${modelA.washTempF}°F`, b: `${modelB.washTempF}°F` },
+  { label: 'Mop Architecture', a: modelA.mopSystem, b: modelB.mopSystem },
+  { label: 'Mop Lift / Detach', a: modelA.mopDetachable ? 'Auto-detach at dock' : `${modelA.mopLiftMm} mm lift`, b: modelB.mopDetachable ? 'Auto-detach at dock' : `${modelB.mopLiftMm} mm lift` },
+  { label: 'Anti-Tangle Brush', a: modelA.brushSystem, b: modelB.brushSystem },
+  { label: 'Battery & Range', a: `${modelA.batteryWh} Wh (~${modelA.singleChargeSqft.toLocaleString()} sq ft)`, b: `${modelB.batteryWh} Wh (~${modelB.singleChargeSqft.toLocaleString()} sq ft)` },
+  { label: 'Direct Plumbing Kit', a: modelA.directPlumbKit ? 'Supported' : 'Manual tanks only', b: modelB.directPlumbKit ? 'Supported' : 'Manual tanks only' },
+  { label: 'Dock Footprint (W×D×H)', a: modelA.dockFootprintIn, b: modelB.dockFootprintIn },
+  { label: 'MSRP Tier', a: modelA.msrpTier, b: modelB.msrpTier },
+];
+---
+
+<BaseLayout
+  title={matchup.seoTitle}
+  description={matchup.answerFirst}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+>
+  <article class="mx-auto max-w-5xl px-4 pt-10 pb-24 md:pb-10 sm:px-6 space-y-8" data-track-sec="compare_detail">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="font-mono text-xs flex flex-wrap items-center gap-2" style="color:var(--muted)">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/compare/" class="hover:underline">Compare</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{modelA.shortName} vs {modelB.shortName}</span>
+    </nav>
+
+    <!-- Answer-First Verdict Box Above the Fold -->
+    <header class="ui-card p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold uppercase" style="background:var(--teal-soft);color:var(--teal)">
+          2026 Winner: {winner.name}
+        </span>
+        <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold" style="background:var(--surface-alt);color:var(--muted)">
+          Edge: {matchup.winnerEdge}
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight" style="color:var(--ink)">
+        {matchup.h1}
+      </h1>
+
+      <div class="rounded-xl p-4 sm:p-5 border-l-4 space-y-2" style="background:var(--surface-alt);border-color:var(--accent)">
+        <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--accent)">
+          Answer-First Engineering Verdict
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed font-medium" style="color:var(--ink)">
+          {matchup.answerFirst}
+        </p>
+      </div>
+
+      <!-- Dual Contextual Affiliate CTAs + Parameterized Sizer Deep Link -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+        <a
+          href={`/api/go?p=${winner.affiliateSlug}&pos=compare_winner`}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="ui-btn-primary text-center px-4 py-3 text-xs sm:text-sm"
+        >
+          Check {winner.shortName} on Amazon →
+        </a>
+        <a
+          href={`/api/go?p=${runnerUp.affiliateSlug}&pos=compare_runnerup`}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="ui-btn-secondary text-center px-4 py-3 text-xs sm:text-sm"
+        >
+          Check {runnerUp.shortName} on Amazon →
+        </a>
+        <a
+          href={deepLink}
+          class="ui-btn-secondary text-center px-4 py-3 text-xs sm:text-sm"
+          style="border-color:var(--indigo);color:var(--indigo)"
+        >
+          Test Your Exact Floor Plan →
+        </a>
+      </div>
+      <p class="text-[11px]" style="color:var(--muted)">
+        FTC Disclosure: Links route through <code class="font-mono">/api/go</code> with Amazon Associates tag <code class="font-mono">fieldspec-20</code>. Pricing tiers reflect 2026 MSRP ranges; verify live Amazon pricing before checkout.
+      </p>
+    </header>
+
+    <!-- Engineering Spec Table -->
+    <section class="space-y-3">
+      <h2 class="text-xl sm:text-2xl font-extrabold" style="color:var(--ink)">
+        Side-by-Side 2026 Hardware Specification Matrix
+      </h2>
+      <p class="text-sm leading-relaxed" style="color:var(--ink-soft)">{matchup.uniqueIntro}</p>
+      <div class="ui-card overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[560px]">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-3 px-4 w-1/3">Specification</th>
+              <th class="py-3 px-4 w-1/3" style="color:var(--ink)">{modelA.name}</th>
+              <th class="py-3 px-4 w-1/3" style="color:var(--ink)">{modelB.name}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            {specRows.map((row) => (
+              <tr>
+                <td class="py-3 px-4 font-semibold" style="color:var(--muted)">{row.label}</td>
+                <td class="py-3 px-4 font-mono text-xs sm:text-sm" style="color:var(--ink)">{row.a}</td>
+                <td class="py-3 px-4 font-mono text-xs sm:text-sm" style="color:var(--ink)">{row.b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Engineering Breakdown -->
+    <section class="ui-card p-6 space-y-4">
+      <h2 class="text-xl font-extrabold" style="color:var(--ink)">Where the Physical Numbers Diverge</h2>
+      <ul class="space-y-3 text-sm leading-relaxed" style="color:var(--ink-soft)">
+        {matchup.engineeringBreakdown.map((pt) => (
+          <li class="flex gap-2.5">
+            <span class="font-mono font-bold" style="color:var(--accent)">■</span>
+            <span>{pt}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Strengths Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="ui-card p-5 space-y-3">
+        <h3 class="text-base font-extrabold" style="color:var(--ink)">Why Pick {modelA.name}</h3>
+        <ul class="space-y-2 text-xs sm:text-sm" style="color:var(--ink-soft)">
+          {modelA.strengths.map((s) => <li>✓ {s}</li>)}
+        </ul>
+      </div>
+      <div class="ui-card p-5 space-y-3">
+        <h3 class="text-base font-extrabold" style="color:var(--ink)">Why Pick {modelB.name}</h3>
+        <ul class="space-y-2 text-xs sm:text-sm" style="color:var(--ink-soft)">
+          {modelB.strengths.map((s) => <li>✓ {s}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Who Should Skip / When to Walk Away -->
+    <section class="rounded-2xl p-6 border space-y-2" style="background:var(--amber-soft);border-color:var(--border-strong)">
+      <h2 class="text-lg font-extrabold" style="color:var(--amber-ink)">
+        Who Should Skip / When to Walk Away
+      </h2>
+      <p class="text-sm leading-relaxed" style="color:var(--ink)">
+        {matchup.whoShouldSkip}
+      </p>
+      <p class="text-xs leading-relaxed pt-1" style="color:var(--ink-soft)">
+        <strong>{modelA.shortName} limit:</strong> {modelA.walkAway} <strong>{modelB.shortName} limit:</strong> {modelB.walkAway}
+      </p>
+    </section>
+
+    <!-- Related Internal Links -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+      <div class="ui-card p-5 space-y-3">
+        <h2 class="text-base font-extrabold" style="color:var(--ink)">Related 2026 Comparisons</h2>
+        <ul class="space-y-2 text-xs sm:text-sm">
+          {relatedMatchups.map((rm) => (
+            <li>
+              <a href={`/compare/${rm.slug}/`} class="font-semibold hover:underline" style="color:var(--accent)">
+                {rm.h1} →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="ui-card p-5 space-y-3">
+        <h2 class="text-base font-extrabold" style="color:var(--ink)">Test Against Your Floor Plan</h2>
+        <ul class="space-y-2 text-xs sm:text-sm">
+          {relatedRooms.map((rr) => (
+            <li>
+              <a href={`/rooms/${rr.slug}/`} class="font-semibold hover:underline" style="color:var(--teal)">
+                {rr.h1} →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </article>
+
+  <!-- Mobile-Only Sticky Bottom Winner CTA Bar -->
+  <div
+    class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-3.5 py-2.5 backdrop-blur-md shadow-lg embed-hide"
+    style="background:color-mix(in srgb, var(--surface) 95%, transparent);border-color:var(--border)"
+    data-track-sec="compare_sticky_cta"
+  >
+    <div class="mx-auto max-w-lg flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="font-mono text-[10px] uppercase font-bold tracking-wider" style="color:var(--teal)">2026 Winner</div>
+        <div class="text-xs font-extrabold truncate" style="color:var(--ink)">{winner.name}</div>
+      </div>
+      <a
+        href={`/api/go?p=${winner.affiliateSlug}&pos=compare_sticky_winner`}
+        target="_blank"
+        rel="sponsored nofollow noopener"
+        class="ui-btn-primary shrink-0 px-3.5 py-2 text-xs font-bold whitespace-nowrap"
+      >
+        Check Amazon →
+      </a>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,24 @@
+# RoboMopSizer
+
+> Independent 2026 Robot Vacuum & Mop Floor-Plan Sizer — match home sq ft, carpet ratio, threshold climb (mm), and under-sofa clearance (mm) against 10 verified 2026 flagship models.
+
+## Key Pages
+- [3-Step Floor-Plan Sizer](https://robomopsizer.com/): Interactive 3-step sizing wizard with live SVG floor-plan & threshold/clearance blueprint
+- [2026 Head-to-Head Comparisons](https://robomopsizer.com/compare/): 12 flagship robot vacuum/mop matchups with concrete spec deltas and walk-away limits
+- [Floor-Plan & Threshold Scenarios](https://robomopsizer.com/rooms/): 10 physical home-layout guides (40mm thresholds, 82mm sofas, 3,500 sq ft mixed floors, roller mops, multi-pet homes)
+- [Resources & Checklists](https://robomopsizer.com/resources/): Practical measurement guides and dock-planning notes
+- [About & Methodology](https://robomopsizer.com/about/): How we verify threshold climb, turret height, and battery coverage
+- [Contact](https://robomopsizer.com/contact/): Corrections, model requests, and support
+- [Privacy Policy](https://robomopsizer.com/privacy/): Privacy and cookie disclosures
+- [Disclosure & Refund Policy](https://robomopsizer.com/refund/): Amazon Associates FTC disclosure and third-party retailer policy
+
+## Canonical 2026 Dataset
+- Models covered: Roborock Saros 10R, Roborock Qrevo Curv, Dreame X50 Ultra, Dreame L40 Ultra, ECOVACS DEEBOT X8 Pro Omni, Narwal Freo Z Ultra, eufy S1 Pro, Roborock S8 MaxV Ultra, Roomba Combo 10 Max, Shark PowerDetect NeverTouch Pro.
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://robomopsizer.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP tools
+- [MCP Server Card](https://robomopsizer.com/mcp/server-card): Tool schemas (`size_robot_vacuum_mop`, `compare_robomop_models`) and Streamable HTTP metadata
+- [Read-Only MCP Endpoint](https://robomopsizer.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`tools/list`, `tools/call`)
+
+## Contact
+- Email: contact@robomopsizer.com

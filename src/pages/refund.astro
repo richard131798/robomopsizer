@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RefundPolicy from '@mf/core/legal/RefundPolicy.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`Disclosure & Refund Policy | ${SITE.name}`}
+  description="Editorial affiliate disclosure and third-party retailer refund information for RoboMopSizer."
+>
+  <RefundPolicy site={SITE} />
+</BaseLayout>

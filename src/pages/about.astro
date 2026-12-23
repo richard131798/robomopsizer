@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+<BaseLayout
+  title={`About ${SITE.name}`}
+  description="How RoboMopSizer evaluates 2026 robot vacuum and mop hardware against physical threshold height, sofa clearance, and floor mix."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-6 text-sm leading-relaxed" style="color:var(--ink-soft)">
+    <div class="space-y-2">
+      <span class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--accent)">Methodology &amp; Disclosure</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold" style="color:var(--ink)">About {SITE.name}</h1>
+      <div class="inline-flex flex-wrap items-center gap-2 rounded-xl px-3 py-1.5 font-mono text-[11px] font-semibold border" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+        <span class="inline-block h-2 w-2 rounded-full" style="background:var(--accent)"></span>
+        <span>Specs Verified: Dec 2026 · Independent Editorial — Zero Brand Sponsorship</span>
+      </div>
+    </div>
+
+    <p>
+      {SITE.name} exists to prevent the three most expensive robot-mop buying mistakes: buying a 104mm LiDAR turret that jams under an 85mm sofa, buying a 20mm-rated chassis for a 32mm doorway transition, or buying a 10mm lifting mop pad for a 65%-carpeted home.
+    </p>
+
+    <div class="ui-card p-6 space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">How Our 2026 Sizing Engine Scores Hardware</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong>Physical Fit Veto Checks:</strong> Every model is tested first against your exact doorway threshold (15mm–40mm) and lowest furniture underside clearance (80mm–110mm). Shortfalls trigger explicit millimeter warnings rather than hidden penalties.</li>
+        <li><strong>Mop Mechanics vs Carpet Ratio:</strong> Roller mops (ECOVACS OZMO Roller, eufy HydroJet) score highest on 75%+ hard-floor layouts, while dock-detachable or top-retracting mops lead on 50%+ carpet layouts.</li>
+        <li><strong>Battery &amp; Single-Charge Range:</strong> Real Wh battery ratings (64 Wh to 92 Wh) estimate single-charge coverage and mid-run dock recharge cycles for layouts from 400 to 4,500 sq ft.</li>
+      </ul>
+    </div>
+
+    <div class="ui-card p-6 space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Engineering Standards &amp; Methodology References</h2>
+      <p class="text-xs sm:text-sm" style="color:var(--muted)">
+        Our measurement protocol aligns with published international appliance testing, electrical safety, and energy efficiency standards:
+      </p>
+      <ul class="space-y-2.5 text-xs sm:text-sm">
+        <li>
+          <a href="https://webstore.iec.ch/en/publication/65952" target="_blank" rel="noopener noreferrer" class="font-bold underline" style="color:var(--accent)">
+            IEC 62885-7 — Dry Cleaning Robots for Household Use
+          </a>
+          <span style="color:var(--muted)"> · Standardized methodology for robotic vacuum navigation coverage, threshold traversal, and dust-pickup evaluation.</span>
+        </li>
+        <li>
+          <a href="https://www.ul.com/" target="_blank" rel="noopener noreferrer" class="font-bold underline" style="color:var(--accent)">
+            UL 1017 — Standard for Vacuum Cleaners, Blower Cleaners &amp; Household Floor Finishing Machines
+          </a>
+          <span style="color:var(--muted)"> · Electrical, thermal, and hot-water base-station safety benchmarks for US 120V automated docks.</span>
+        </li>
+        <li>
+          <a href="https://www.energystar.gov/" target="_blank" rel="noopener noreferrer" class="font-bold underline" style="color:var(--accent)">
+            ENERGY STAR — Household Appliance Efficiency Guidelines
+          </a>
+          <span style="color:var(--muted)"> · Reference context for standby dock power draw, warm-air drying cycles, and battery Wh efficiency.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="rounded-2xl p-6 border space-y-2.5" style="background:var(--amber-soft);border-color:var(--border-strong)">
+      <h2 class="text-lg font-extrabold" style="color:var(--amber-ink)">Hard Physical Limits / When to Walk Away</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm" style="color:var(--ink)">
+        <li><strong>&gt;40mm thresholds:</strong> Doorway drops above 40mm–42mm exceed even ProLeap and AdaptiLift mechanical climbing legs. Install beveled threshold ramps or run separate units per level.</li>
+        <li><strong>&lt;79mm furniture legs:</strong> Gaps under 79mm block the slimmest 2026 turret-free flagship (Roborock Saros 10R at 79.8mm). Raise sofas with 15mm furniture risers or mark no-go zones.</li>
+        <li><strong>&gt;25mm high-pile shag carpet:</strong> Deep shag fibers stall anti-tangle rollers and exceed 10–15mm mop lifts. Stick to a dedicated upright vacuum for shag rooms.</li>
+      </ul>
+    </div>
+
+    <div class="ui-card-soft p-5 space-y-2 text-xs" style="color:var(--muted)">
+      <strong style="color:var(--ink)">FTC Affiliate Disclosure:</strong> As an Amazon Associate, {SITE.name} earns from qualifying purchases made through <code class="font-mono">/api/go</code> links. Rankings are computed deterministically from published hardware specifications in <code class="font-mono">robomops.ts</code> and are never altered for commission rates.
+    </div>
+
+    <p>
+      Spotted a firmware spec update or want a 2026 model added? Reach us at{' '}
+      <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> or visit our{' '}
+      <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact page</a>.
+    </p>
+  </section>
+</BaseLayout>
